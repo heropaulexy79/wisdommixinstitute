@@ -92,7 +92,7 @@ export const BOOKS: Book[] = [
 ];
 
 export const MENTORSHIP_PRICES = {
-  SINGLE_SESSION: 30000,
-  DOUBLE_SESSION: 50000,
+  SINGLE_SESSION: 60000,
+  DOUBLE_SESSION: 100000,
 };
 

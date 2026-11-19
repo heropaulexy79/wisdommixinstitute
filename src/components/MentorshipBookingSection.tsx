@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { User, Mail, Phone, FileText, ArrowRight, ArrowLeft, CheckCircle, Loader2, CalendarCheck } from "lucide-react";
 import BookingCalendar from "./BookingCalendar";
+import { MENTORSHIP_PRICES } from "@/lib/products";
 
 interface FormData {
   name: string; email: string; phone: string;
@@ -15,7 +16,7 @@ interface FormData {
 export default function MentorshipBookingSection() {
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<FormData>({ name: "", email: "", phone: "", date: "", time: "", date2: "", time2: "", notes: "" });
-  const [amount, setAmount] = useState(30000);
+  const [amount, setAmount] = useState(MENTORSHIP_PRICES.SINGLE_SESSION);
   const [activeSessionTab, setActiveSessionTab] = useState(1);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
@@ -31,7 +32,7 @@ export default function MentorshipBookingSection() {
   const validateStep2 = () => {
     if (!form.date) return "Please select a date for Session 1.";
     if (!form.time) return "Please select a time slot for Session 1.";
-    if (amount === 50000) {
+    if (amount === MENTORSHIP_PRICES.DOUBLE_SESSION) {
       if (!form.date2) return "Please select a date for Session 2.";
       if (!form.time2) return "Please select a time slot for Session 2.";
       if (form.date === form.date2 && form.time === form.time2) return "Please select different slots for each session.";
@@ -111,19 +112,19 @@ export default function MentorshipBookingSection() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <button 
                       type="button"
-                      onClick={() => setAmount(30000)}
-                      className={`p-4 rounded-2xl border transition-all text-left ${amount === 30000 ? "border-primary-900 bg-primary-50/50 ring-2 ring-primary-900/10" : "border-gray-100 bg-gray-50/50 hover:border-gray-200"}`}
+                      onClick={() => { setAmount(MENTORSHIP_PRICES.SINGLE_SESSION); setActiveSessionTab(1); }}
+                      className={`p-4 rounded-2xl border transition-all text-left ${amount === MENTORSHIP_PRICES.SINGLE_SESSION ? "border-primary-900 bg-primary-50/50 ring-2 ring-primary-900/10" : "border-gray-100 bg-gray-50/50 hover:border-gray-200"}`}
                     >
                       <p className="font-bold text-gray-900">Single Session</p>
-                      <p className="text-xs text-gray-500">90 minutes • ₦30,000</p>
+                      <p className="text-xs text-gray-500">90 minutes • ₦{MENTORSHIP_PRICES.SINGLE_SESSION.toLocaleString()}</p>
                     </button>
                     <button 
                       type="button"
-                      onClick={() => setAmount(50000)}
-                      className={`p-4 rounded-2xl border transition-all text-left ${amount === 50000 ? "border-primary-900 bg-primary-50/50 ring-2 ring-primary-900/10" : "border-gray-100 bg-gray-50/50 hover:border-gray-200"}`}
+                      onClick={() => setAmount(MENTORSHIP_PRICES.DOUBLE_SESSION)}
+                      className={`p-4 rounded-2xl border transition-all text-left ${amount === MENTORSHIP_PRICES.DOUBLE_SESSION ? "border-primary-900 bg-primary-50/50 ring-2 ring-primary-900/10" : "border-gray-100 bg-gray-50/50 hover:border-gray-200"}`}
                     >
                       <p className="font-bold text-gray-900">Two Sessions</p>
-                      <p className="text-xs text-gray-500">180 mins • ₦50,000</p>
+                      <p className="text-xs text-gray-500">180 mins • ₦{MENTORSHIP_PRICES.DOUBLE_SESSION.toLocaleString()}</p>
                     </button>
                   </div>
                 </div>
@@ -148,13 +149,13 @@ export default function MentorshipBookingSection() {
               <div>
                 <h3 className="text-2xl font-medium font-serif italic text-gray-900 mb-2">Pick your Slot(s)</h3>
                 <p className="text-gray-500 font-light text-sm">
-                  {amount === 50000 
+                  {amount === MENTORSHIP_PRICES.DOUBLE_SESSION 
                     ? "You've selected the Two Sessions package. Please pick a slot for each session." 
                     : "Choose your preferred date and time. Booked slots are grayed out."}
                 </p>
               </div>
 
-              {amount === 50000 && (
+              {amount === MENTORSHIP_PRICES.DOUBLE_SESSION && (
                 <div className="flex gap-2 p-1 bg-gray-100 rounded-2xl w-fit mb-6">
                   <button 
                     type="button"
@@ -203,12 +204,12 @@ export default function MentorshipBookingSection() {
                 
                 <div className="space-y-4">
                   <div className="p-5 rounded-2xl bg-white/5 border border-white/10 group">
-                    <p className="text-[10px] uppercase tracking-widest text-primary-300 font-black mb-3">{amount === 50000 ? "Session 1" : "Session Details"}</p>
+                    <p className="text-[10px] uppercase tracking-widest text-primary-300 font-black mb-3">{amount === MENTORSHIP_PRICES.DOUBLE_SESSION ? "Session 1" : "Session Details"}</p>
                     <div className="flex justify-between text-sm mb-2"><span className="text-white/60">Date</span><span className="font-semibold">{formatDate(form.date)}</span></div>
                     <div className="flex justify-between text-sm"><span className="text-white/60">Time</span><span className="font-semibold">{form.time} WAT</span></div>
                   </div>
 
-                  {amount === 50000 && (
+                  {amount === MENTORSHIP_PRICES.DOUBLE_SESSION && (
                     <div className="p-5 rounded-2xl bg-white/5 border border-white/10 group">
                       <p className="text-[10px] uppercase tracking-widest text-primary-300 font-black mb-3">Session 2</p>
                       <div className="flex justify-between text-sm mb-2"><span className="text-white/60">Date</span><span className="font-semibold">{formatDate(form.date2)}</span></div>

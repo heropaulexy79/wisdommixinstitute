@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { MENTORSHIP_PRICES } from "@/lib/products";
 
 export async function POST(req: NextRequest) {
   try {
@@ -6,7 +7,7 @@ export async function POST(req: NextRequest) {
     const { email, name, phone, date, time, amount, date2, time2 } = body;
 
     if (!email) return NextResponse.json({ error: "Email required" }, { status: 400 });
-    if (!amount || (amount !== 30000 && amount !== 50000)) {
+    if (!amount || (amount !== MENTORSHIP_PRICES.SINGLE_SESSION && amount !== MENTORSHIP_PRICES.DOUBLE_SESSION)) {
       return NextResponse.json({ error: "Invalid amount" }, { status: 400 });
     }
 
@@ -23,7 +24,7 @@ export async function POST(req: NextRequest) {
       { display_name: "Session 1 Time", variable_name: "time", value: time },
     ];
 
-    if (amount === 50000 && date2 && time2) {
+    if (amount === MENTORSHIP_PRICES.DOUBLE_SESSION && date2 && time2) {
       customFields.push(
         { display_name: "Session 2 Date", variable_name: "date2", value: date2 },
         { display_name: "Session 2 Time", variable_name: "time2", value: time2 }

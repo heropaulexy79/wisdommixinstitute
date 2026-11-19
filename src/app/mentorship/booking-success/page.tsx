@@ -15,6 +15,7 @@ export default function BookingSuccessPage() {
   const reference = searchParams.get("reference") || searchParams.get("trxref");
   const [status, setStatus] = useState<Status>("verifying");
   const [bookingData, setBookingData] = useState<Record<string, string>>({});
+  const [paidAmount, setPaidAmount] = useState<number>(0);
 
   useEffect(() => {
     if (!reference) { setStatus("failed"); return; }
@@ -38,11 +39,13 @@ export default function BookingSuccessPage() {
         const data = await res.json();
 
         if (res.ok && data.success) {
+          const verifiedNaira = typeof data.amount === "number" ? data.amount / 100 : 0;
+          setPaidAmount(verifiedNaira);
           // Save booking to Firestore (best-effort)
           addDoc(collection(db, "bookings"), {
             ...saved,
             paystackRef: reference,
-            amount: 5000,
+            amount: verifiedNaira,
             status: "confirmed",
             createdAt: serverTimestamp(),
           }).catch(console.error);
@@ -96,7 +99,7 @@ export default function BookingSuccessPage() {
               {bookingData.date && <div className="flex justify-between text-sm"><span className="text-gray-400 uppercase text-xs font-bold tracking-wider">Date</span><span className="font-semibold text-gray-800">{formatDate(bookingData.date)}</span></div>}
               {bookingData.time && <div className="flex justify-between text-sm"><span className="text-gray-400 uppercase text-xs font-bold tracking-wider">Time</span><span className="font-semibold text-gray-800">{bookingData.time} WAT</span></div>}
               <div className="flex justify-between text-sm"><span className="text-gray-400 uppercase text-xs font-bold tracking-wider">Reference</span><span className="font-mono text-xs text-gray-600 break-all">{reference}</span></div>
-              <div className="pt-3 border-t border-gray-100 flex justify-between"><span className="text-gray-400 uppercase text-xs font-bold tracking-wider">Paid</span><span className="font-black text-primary-900">₦50.00</span></div>
+              <div className="pt-3 border-t border-gray-100 flex justify-between"><span className="text-gray-400 uppercase text-xs font-bold tracking-wider">Paid</span><span className="font-black text-primary-900">₦{paidAmount.toLocaleString()}.00</span></div>
             </div>
 
             <p className="text-xs text-gray-400 mb-8">Save your reference number for any follow-up queries.</p>
