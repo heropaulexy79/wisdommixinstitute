@@ -4,7 +4,7 @@ import { MENTORSHIP_PRICES } from "@/lib/products";
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
-    const { email, name, phone, date, time, amount, date2, time2 } = body;
+    const { email, name, phone, date, time, amount, date2, time2, notes } = body;
 
     if (!email) return NextResponse.json({ error: "Email required" }, { status: 400 });
     if (!amount || (amount !== MENTORSHIP_PRICES.SINGLE_SESSION && amount !== MENTORSHIP_PRICES.DOUBLE_SESSION)) {
@@ -29,6 +29,14 @@ export async function POST(req: NextRequest) {
         { display_name: "Session 2 Date", variable_name: "date2", value: date2 },
         { display_name: "Session 2 Time", variable_name: "time2", value: time2 }
       );
+    }
+
+    if (notes && typeof notes === "string" && notes.trim()) {
+      customFields.push({
+        display_name: "Notes",
+        variable_name: "notes",
+        value: notes.trim(),
+      });
     }
 
     const res = await fetch("https://api.paystack.co/transaction/initialize", {

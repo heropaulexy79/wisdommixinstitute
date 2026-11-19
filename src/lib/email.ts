@@ -125,3 +125,202 @@ export async function sendEventRegistrationEmail(to: string, eventTitle: string,
     return false;
   }
 }
+
+export interface MentorshipBookingEmailDetails {
+  clientName: string;
+  clientEmail: string;
+  clientPhone: string;
+  sessionType: string;
+  amountNaira: number;
+  date: string;
+  time: string;
+  date2?: string;
+  time2?: string;
+  notes?: string;
+  reference: string;
+}
+
+const MENTORSHIP_ADMIN_EMAIL = "Adeniranjoseph32@gmail.com";
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatBookingDate(d: string): string {
+  if (!d) return "Not specified";
+  const parsed = new Date(d + "T00:00:00");
+  if (Number.isNaN(parsed.getTime())) return d;
+  return parsed.toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+}
+
+export async function sendMentorshipAdminNotificationEmail(details: MentorshipBookingEmailDetails) {
+  if (!smtpEmail || !smtpPassword) {
+    console.error("SMTP_EMAIL or SMTP_PASSWORD environment variables are missing!");
+    return false;
+  }
+
+  const safeName = escapeHtml(details.clientName || "Unknown");
+  const safeEmail = escapeHtml(details.clientEmail || "Not provided");
+  const safePhone = escapeHtml(details.clientPhone || "Not provided");
+  const safeSessionType = escapeHtml(details.sessionType);
+  const safeDate1 = escapeHtml(formatBookingDate(details.date));
+  const safeTime1 = escapeHtml(details.time || "Not specified");
+  const safeDate2 = details.date2 ? escapeHtml(formatBookingDate(details.date2)) : "";
+  const safeTime2 = details.time2 ? escapeHtml(details.time2) : "";
+  const safeNotes = details.notes ? escapeHtml(details.notes) : "";
+  const safeRef = escapeHtml(details.reference);
+
+  const session2Html = safeDate2
+    ? `
+        <tr>
+          <td style="padding: 8px 0; color: #666;">Session 2</td>
+          <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right;">${safeDate2} at ${safeTime2} WAT</td>
+        </tr>
+      `
+    : "";
+
+  const notesHtml = safeNotes
+    ? `
+        <div style="margin: 20px 0; padding: 15px; background-color: #f9f9f9; border-left: 4px solid #051a14; border-radius: 4px;">
+          <h4 style="margin: 0 0 6px 0; color: #051a14;">Client Notes:</h4>
+          <p style="margin: 0; color: #444; white-space: pre-wrap;">${safeNotes}</p>
+        </div>
+      `
+    : "";
+
+  const mailOptions = {
+    from: `"${fromName}" <${smtpEmail}>`,
+    to: MENTORSHIP_ADMIN_EMAIL,
+    replyTo: details.clientEmail || undefined,
+    subject: `New 1-on-1 Mentorship Booking: ${details.clientName || "New Client"} (${details.sessionType})`,
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
+        <h2 style="color: #051a14; margin-top: 0;">New 1-on-1 Mentorship Booking</h2>
+        <p style="color: #444;">A new mentorship session has been booked and paid for on the website.</p>
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px;">
+          <tr>
+            <td style="padding: 8px 0; color: #666; border-bottom: 1px solid #f0f0f0;">Client Name</td>
+            <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right; border-bottom: 1px solid #f0f0f0;">${safeName}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #666; border-bottom: 1px solid #f0f0f0;">Email</td>
+            <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right; border-bottom: 1px solid #f0f0f0;">${safeEmail}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #666; border-bottom: 1px solid #f0f0f0;">Phone</td>
+            <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right; border-bottom: 1px solid #f0f0f0;">${safePhone}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #666; border-bottom: 1px solid #f0f0f0;">Package</td>
+            <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right; border-bottom: 1px solid #f0f0f0;">${safeSessionType}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #666; border-bottom: 1px solid #f0f0f0;">Session 1</td>
+            <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right; border-bottom: 1px solid #f0f0f0;">${safeDate1} at ${safeTime1} WAT</td>
+          </tr>
+          ${session2Html}
+          <tr>
+            <td style="padding: 8px 0; color: #666; border-top: 1px solid #f0f0f0;">Amount Paid</td>
+            <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right; border-top: 1px solid #f0f0f0;">₦${details.amountNaira.toLocaleString()}.00</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #666;">Paystack Reference</td>
+            <td style="padding: 8px 0; font-family: monospace; font-size: 12px; color: #444; text-align: right;">${safeRef}</td>
+          </tr>
+        </table>
+        ${notesHtml}
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 24px 0;">
+        <p style="color: #999; font-size: 12px; text-align: center;">&copy; ${new Date().getFullYear()} NexLeadership Community. All rights reserved.</p>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error("Error sending mentorship admin notification email:", error);
+    return false;
+  }
+}
+
+export async function sendMentorshipConfirmationEmail(details: MentorshipBookingEmailDetails) {
+  if (!smtpEmail || !smtpPassword) {
+    console.error("SMTP_EMAIL or SMTP_PASSWORD environment variables are missing!");
+    return false;
+  }
+
+  if (!details.clientEmail) {
+    return false;
+  }
+
+  const safeName = escapeHtml(details.clientName || "Valued Client");
+  const safeSessionType = escapeHtml(details.sessionType);
+  const safeDate1 = escapeHtml(formatBookingDate(details.date));
+  const safeTime1 = escapeHtml(details.time || "Not specified");
+  const safeDate2 = details.date2 ? escapeHtml(formatBookingDate(details.date2)) : "";
+  const safeTime2 = details.time2 ? escapeHtml(details.time2) : "";
+  const safeRef = escapeHtml(details.reference);
+
+  const session2Html = safeDate2
+    ? `
+        <tr>
+          <td style="padding: 8px 0; color: #666;">Session 2</td>
+          <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right;">${safeDate2} at ${safeTime2} WAT</td>
+        </tr>
+      `
+    : "";
+
+  const mailOptions = {
+    from: `"${fromName}" <${smtpEmail}>`,
+    to: details.clientEmail,
+    subject: `Mentorship Booking Confirmed (${details.sessionType})`,
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
+        <h2 style="color: #051a14; margin-top: 0;">Your Mentorship Session is Confirmed!</h2>
+        <p style="color: #444;">Hi <strong>${safeName}</strong>,</p>
+        <p style="color: #444;">Thank you for booking a 1-on-1 mentorship session with NexLeadership Community. Here are your confirmed details:</p>
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px;">
+          <tr>
+            <td style="padding: 8px 0; color: #666; border-bottom: 1px solid #f0f0f0;">Package</td>
+            <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right; border-bottom: 1px solid #f0f0f0;">${safeSessionType}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #666; border-bottom: 1px solid #f0f0f0;">Session 1</td>
+            <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right; border-bottom: 1px solid #f0f0f0;">${safeDate1} at ${safeTime1} WAT</td>
+          </tr>
+          ${session2Html}
+          <tr>
+            <td style="padding: 8px 0; color: #666; border-top: 1px solid #f0f0f0;">Amount Paid</td>
+            <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right; border-top: 1px solid #f0f0f0;">₦${details.amountNaira.toLocaleString()}.00</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #666;">Reference</td>
+            <td style="padding: 8px 0; font-family: monospace; font-size: 12px; color: #444; text-align: right;">${safeRef}</td>
+          </tr>
+        </table>
+        <p style="color: #666; font-size: 14px;">Please keep your reference number for any follow-up queries.</p>
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 24px 0;">
+        <p style="color: #999; font-size: 12px; text-align: center;">&copy; ${new Date().getFullYear()} NexLeadership Community. All rights reserved.</p>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error("Error sending mentorship confirmation email:", error);
+    return false;
+  }
+}

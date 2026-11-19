@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { MENTORSHIP_PRICES } from "@/lib/products";
+import {
+  sendMentorshipAdminNotificationEmail,
+  sendMentorshipConfirmationEmail,
+} from "@/lib/email";
 
 export async function POST(req: NextRequest) {
   try {
@@ -47,11 +51,39 @@ export async function POST(req: NextRequest) {
 
     console.log(`Payment successful for ref: ${reference}`);
 
+    const customFields: Array<{ variable_name?: string; value?: string }> =
+      verifyData.data?.metadata?.custom_fields || [];
+    const getField = (name: string) =>
+      customFields.find((f) => f.variable_name === name)?.value || "";
+
+    const amountNaira = paidAmount / 100;
+    const isDoubleSession = amountNaira === MENTORSHIP_PRICES.DOUBLE_SESSION;
+    const bookingDetails = {
+      clientName: getField("name") || verifyData.data?.customer?.first_name || "Valued Client",
+      clientEmail: verifyData.data?.customer?.email || "",
+      clientPhone: getField("phone"),
+      sessionType: isDoubleSession ? "Two Sessions (180 mins)" : "Single Session (90 mins)",
+      amountNaira,
+      date: getField("date"),
+      time: getField("time"),
+      date2: getField("date2") || undefined,
+      time2: getField("time2") || undefined,
+      notes: getField("notes") || undefined,
+      reference,
+    };
+
+    const [adminEmailSent, clientEmailSent] = await Promise.all([
+      sendMentorshipAdminNotificationEmail(bookingDetails),
+      sendMentorshipConfirmationEmail(bookingDetails),
+    ]);
+
     // Return transaction details to the client (sanitized)
     return NextResponse.json({
       success: true,
       amount: paidAmount,
       paidAt: verifyData.data.paid_at,
+      adminEmailSent,
+      clientEmailSent,
     });
   } catch (error) {
     console.error("Payment verification error:", error);
