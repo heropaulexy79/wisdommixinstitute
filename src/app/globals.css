@@ -63,4 +63,23 @@ body {
   .section-padding {
     @apply py-20 md:py-32;
   }
+
+  .font-display {
+    font-family: var(--font-display), Impact, "Arial Narrow", sans-serif;
+  }
+
+  .animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee-scroll 28s linear infinite;
+  }
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
 }

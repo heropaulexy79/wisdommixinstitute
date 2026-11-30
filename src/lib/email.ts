@@ -324,3 +324,160 @@ export async function sendMentorshipConfirmationEmail(details: MentorshipBooking
     return false;
   }
 }
+
+export interface BecomingAbjRegistrationDetails {
+  fullName: string;
+  email: string;
+  phone: string;
+  expectations?: string;
+  registrationId: string;
+}
+
+export async function sendBecomingAbjConfirmationEmail(details: BecomingAbjRegistrationDetails) {
+  if (!smtpEmail || !smtpPassword) {
+    console.error("SMTP_EMAIL or SMTP_PASSWORD environment variables are missing!");
+    return false;
+  }
+
+  if (!details.email) return false;
+
+  const safeName = escapeHtml(details.fullName);
+  const safeRegId = escapeHtml(details.registrationId);
+
+  const mailOptions = {
+    from: `"${fromName}" <${smtpEmail}>`,
+    to: details.email,
+    subject: "Seat Reserved: BECOMING Abuja — Physical Masterclass (Dec 5, 2026)",
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 24px; background-color: #04241e; color: #f3f7f4; border-radius: 12px;">
+        <div style="border-bottom: 2px solid #c4f849; padding-bottom: 16px; margin-bottom: 24px;">
+          <h1 style="color: #c4f849; margin: 0; font-size: 32px; letter-spacing: 2px; text-transform: uppercase;">BECOMING — ABUJA</h1>
+          <p style="margin: 6px 0 0 0; color: #a7c4bc; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Physical Masterclass with Joseph Adeniran</p>
+        </div>
+
+        <h2 style="color: #ffffff; margin-top: 0;">Your Seat is Confirmed, ${safeName}!</h2>
+        <p style="color: #d6e4df; line-height: 1.6;">
+          Thank you for registering for <strong>BECOMING Abuja — Physical Masterclass</strong>. We are excited to host you for a transformative in-person session.
+        </p>
+
+        <table style="width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; background-color: #031915; border-radius: 8px; overflow: hidden;">
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Event</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">BECOMING Abuja — Physical Masterclass</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Host</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">Joseph Adeniran</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Date</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #c4f849; text-align: right; border-bottom: 1px solid #0d3a30;">Saturday, 5th December, 2026</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Time</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">10:00 AM WAT</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Admission</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #c4f849; text-align: right; border-bottom: 1px solid #0d3a30;">FREE (Registered)</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8;">Registration ID</td>
+            <td style="padding: 12px 16px; font-family: monospace; color: #d6e4df; text-align: right;">${safeRegId}</td>
+          </tr>
+        </table>
+
+        <div style="margin: 24px 0; padding: 16px; background-color: #07332a; border-left: 4px solid #c4f849; border-radius: 4px;">
+          <h4 style="margin: 0 0 6px 0; color: #c4f849;">Support the Program</h4>
+          <p style="margin: 0 0 8px 0; color: #d6e4df; font-size: 13px; line-height: 1.5;">
+            Attendance is completely free. If you would like to support or partner with the Abuja Physical Masterclass, you can send your support to:
+          </p>
+          <p style="margin: 0; color: #ffffff; font-size: 13px; line-height: 1.6;">
+            <strong>Account Name:</strong> Joseph Adeniran Oluwaseun<br/>
+            <strong>Account Number:</strong> 2286624321<br/>
+            <strong>Bank:</strong> United Bank of Africa (UBA)
+          </p>
+        </div>
+
+        <p style="color: #8fb3a8; font-size: 13px; line-height: 1.6;">
+          Keep an eye on your inbox for exact venue directions and pre-event reminders as we approach December 5th.
+        </p>
+
+        <hr style="border: 0; border-top: 1px solid #0d3a30; margin: 24px 0;">
+        <p style="color: #6c9186; font-size: 12px; text-align: center; margin: 0;">&copy; ${new Date().getFullYear()} NexLeadership Community. All rights reserved.</p>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error("Error sending Becoming Abuja confirmation email:", error);
+    return false;
+  }
+}
+
+export async function sendBecomingAbjAdminNotificationEmail(details: BecomingAbjRegistrationDetails) {
+  if (!smtpEmail || !smtpPassword) {
+    console.error("SMTP_EMAIL or SMTP_PASSWORD environment variables are missing!");
+    return false;
+  }
+
+  const safeName = escapeHtml(details.fullName);
+  const safeEmail = escapeHtml(details.email);
+  const safePhone = escapeHtml(details.phone);
+  const safeRegId = escapeHtml(details.registrationId);
+  const safeExpectations = details.expectations ? escapeHtml(details.expectations) : "";
+
+  const expectationsHtml = safeExpectations
+    ? `
+        <div style="margin: 20px 0; padding: 15px; background-color: #f9f9f9; border-left: 4px solid #051a14; border-radius: 4px;">
+          <h4 style="margin: 0 0 6px 0; color: #051a14;">Expectations / Notes:</h4>
+          <p style="margin: 0; color: #444; white-space: pre-wrap;">${safeExpectations}</p>
+        </div>
+      `
+    : "";
+
+  const mailOptions = {
+    from: `"${fromName}" <${smtpEmail}>`,
+    to: MENTORSHIP_ADMIN_EMAIL,
+    replyTo: details.email || undefined,
+    subject: `New BECOMING Abuja Registration: ${details.fullName}`,
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
+        <h2 style="color: #051a14; margin-top: 0;">New Registration — BECOMING Abuja</h2>
+        <p style="color: #444;">Someone just reserved a seat for the Physical Masterclass (Sat. 5th Dec, 2026 • 10AM WAT).</p>
+        <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px;">
+          <tr>
+            <td style="padding: 8px 0; color: #666; border-bottom: 1px solid #f0f0f0;">Full Name</td>
+            <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right; border-bottom: 1px solid #f0f0f0;">${safeName}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #666; border-bottom: 1px solid #f0f0f0;">Email</td>
+            <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right; border-bottom: 1px solid #f0f0f0;">${safeEmail}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #666; border-bottom: 1px solid #f0f0f0;">Phone / WhatsApp</td>
+            <td style="padding: 8px 0; font-weight: bold; color: #051a14; text-align: right; border-bottom: 1px solid #f0f0f0;">${safePhone}</td>
+          </tr>
+          <tr>
+            <td style="padding: 8px 0; color: #666;">Registration ID</td>
+            <td style="padding: 8px 0; font-family: monospace; font-size: 12px; color: #444; text-align: right;">${safeRegId}</td>
+          </tr>
+        </table>
+        ${expectationsHtml}
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 24px 0;">
+        <p style="color: #999; font-size: 12px; text-align: center;">&copy; ${new Date().getFullYear()} NexLeadership Community. All rights reserved.</p>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error("Error sending Becoming Abuja admin notification email:", error);
+    return false;
+  }
+}
