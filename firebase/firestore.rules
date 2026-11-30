@@ -31,6 +31,15 @@ service cloud.firestore {
       allow list: if false; // Deny queries/listing to protect PII
     }
 
+    // BECOMING Lagos Registrations
+    match /becoming_lagos_registrations/{regId} {
+      allow create: if request.resource.data.email != null &&
+                      request.resource.data.fullName != null &&
+                      request.resource.data.email.size() < 150;
+      allow read: if true;
+      allow update, delete: if false;
+    }
+
     // Default deny everything else
     match /{document=**} {
       allow read, write: if false;

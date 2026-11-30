@@ -8,11 +8,11 @@ const anton = Anton({
 });
 
 export const metadata: Metadata = {
-  title: "BECOMING Lagos — Physical Masterclass with Joseph Adeniran",
+  title: "Physical Masterclass — Lagos with Joseph Adeniran",
   description:
-    "Join Joseph Adeniran in Lagos on Saturday, 5th December 2026 at 8:00 AM WAT for the BECOMING Physical Masterclass. Attendance is free — registration required.",
+    "Join Joseph Adeniran in Lagos on Saturday, 5th December 2026 at 8:00 AM WAT for the Physical Masterclass. Attendance is free — registration required.",
   openGraph: {
-    title: "BECOMING Lagos — Physical Masterclass with Joseph Adeniran",
+    title: "Physical Masterclass — Lagos with Joseph Adeniran",
     description:
       "Saturday, 5th December 2026 • 8:00 AM WAT • Attendance is Free (Registration Required).",
     images: ["/PHYSICAL MASTERCLASS.png"],

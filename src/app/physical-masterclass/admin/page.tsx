@@ -54,7 +54,7 @@ export default function BecomingLagosAdminPage() {
     setLoading(true);
     setAuthError("");
     try {
-      const res = await fetch("/api/becoming-lagos/admin/registrations", {
+      const res = await fetch("/api/physical-masterclass/admin/registrations", {
         headers: { "x-admin-secret": secret },
       });
       const data = await res.json();
@@ -103,7 +103,7 @@ export default function BecomingLagosAdminPage() {
     if (!adminSecret) return;
     setDownloading(true);
     try {
-      const res = await fetch("/api/becoming-lagos/admin/registrations?format=csv", {
+      const res = await fetch("/api/physical-masterclass/admin/registrations?format=csv", {
         headers: { "x-admin-secret": adminSecret },
       });
       if (!res.ok) {
@@ -114,7 +114,7 @@ export default function BecomingLagosAdminPage() {
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `becoming-lagos-registrations-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.download = `physical-masterclass-registrations-${new Date().toISOString().slice(0, 10)}.csv`;
       document.body.appendChild(a);
       a.click();
       a.remove();
@@ -143,7 +143,7 @@ export default function BecomingLagosAdminPage() {
 
     setSendingVenue(true);
     try {
-      const res = await fetch("/api/becoming-lagos/admin/send-venue", {
+      const res = await fetch("/api/physical-masterclass/admin/send-venue", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -210,7 +210,7 @@ export default function BecomingLagosAdminPage() {
             <Lock className="w-6 h-6" />
           </div>
           <h1 className="font-display text-3xl uppercase tracking-wide text-white">
-            BECOMING LAGOS ADMIN
+            PHYSICAL MASTERCLASS ADMIN
           </h1>
           <p className="mt-2 text-xs text-white/65 leading-relaxed">
             Enter your admin passcode (<code className="text-[#c4f849]">ADMIN_SECRET</code>) to view registrations, export to Excel, and email the venue to all participants.
@@ -257,10 +257,10 @@ export default function BecomingLagosAdminPage() {
 
           <div className="mt-6 pt-5 border-t border-white/10">
             <Link
-              href="/becoming-lagos"
+              href="/physical-masterclass"
               className="inline-flex items-center gap-1.5 text-xs text-white/60 hover:text-[#c4f849] transition-colors"
             >
-              <ArrowLeft className="w-3.5 h-3.5" /> Back to /becoming-lagos
+              <ArrowLeft className="w-3.5 h-3.5" /> Back to /physical-masterclass
             </Link>
           </div>
         </div>
@@ -275,13 +275,13 @@ export default function BecomingLagosAdminPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/15">
           <div>
             <Link
-              href="/becoming-lagos"
+              href="/physical-masterclass"
               className="inline-flex items-center gap-1.5 text-xs text-[#c4f849] hover:underline mb-2"
             >
               <ArrowLeft className="w-3.5 h-3.5" /> View Landing Page
             </Link>
             <h1 className="font-display text-4xl sm:text-5xl uppercase tracking-wide text-white">
-              BECOMING LAGOS — ADMIN
+              PHYSICAL MASTERCLASS — ADMIN
             </h1>
             <p className="text-xs text-white/60 mt-1">
               Manage registered participants, export Excel sheet, and broadcast venue details.

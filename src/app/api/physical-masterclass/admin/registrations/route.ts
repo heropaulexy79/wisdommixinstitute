@@ -58,28 +58,43 @@ export async function GET(req: NextRequest) {
 
   try {
     const recordsMap = new Map<string, RegistrationRecord>();
+    let permissionDenied = false;
 
-    for (const colName of ["becoming_lagos_registrations", "becoming_abj_registrations"]) {
-      try {
-        const snap = await getDocs(collection(db, colName));
-        snap.forEach((docSnap) => {
-          const data = docSnap.data();
-          const regId = (data.registrationId as string) || docSnap.id;
-          if (!recordsMap.has(regId)) {
-            recordsMap.set(regId, {
-              id: docSnap.id,
-              registrationId: regId,
-              fullName: (data.fullName as string) || "",
-              email: (data.email as string) || "",
-              phone: (data.phone as string) || "",
-              expectations: (data.expectations as string) || "",
-              createdAt: toIsoDate(data.createdAt),
-            });
-          }
-        });
-      } catch (err) {
-        console.error(`Error reading ${colName}:`, err);
+    try {
+      const snap = await getDocs(collection(db, "becoming_lagos_registrations"));
+      snap.forEach((docSnap) => {
+        const data = docSnap.data();
+        const regId = (data.registrationId as string) || docSnap.id;
+        if (!recordsMap.has(regId)) {
+          recordsMap.set(regId, {
+            id: docSnap.id,
+            registrationId: regId,
+            fullName: (data.fullName as string) || "",
+            email: (data.email as string) || "",
+            phone: (data.phone as string) || "",
+            expectations: (data.expectations as string) || "",
+            createdAt: toIsoDate(data.createdAt),
+          });
+        }
+      });
+    } catch (err: unknown) {
+      console.error("Error reading becoming_lagos_registrations:", err);
+      const code = (err as { code?: string })?.code || "";
+      if (code === "permission-denied") {
+        permissionDenied = true;
+      } else {
+        throw err;
       }
+    }
+
+    if (permissionDenied) {
+      return NextResponse.json(
+        {
+          error:
+            "Firestore denied access to 'becoming_lagos_registrations'. Please publish the updated firebase/firestore.rules in Firebase Console.",
+        },
+        { status: 403 }
+      );
     }
 
     const registrations = Array.from(recordsMap.values()).sort((a, b) =>
@@ -111,7 +126,7 @@ export async function GET(req: NextRequest) {
         status: 200,
         headers: {
           "Content-Type": "text/csv; charset=utf-8",
-          "Content-Disposition": `attachment; filename="becoming-lagos-registrations-${new Date()
+          "Content-Disposition": `attachment; filename="physical-masterclass-registrations-${new Date()
             .toISOString()
             .slice(0, 10)}.csv"`,
         },

@@ -29,7 +29,8 @@ export async function POST(req: NextRequest) {
       .slice(2, 6)
       .toUpperCase()}`;
 
-    // Log registration to Firestore (best-effort)
+    // Log registration to Firestore
+    let savedToDatabase = false;
     try {
       await addDoc(collection(db, "becoming_lagos_registrations"), {
         registrationId,
@@ -37,13 +38,14 @@ export async function POST(req: NextRequest) {
         email,
         phone,
         expectations,
-        event: "BECOMING Lagos — Physical Masterclass",
+        event: "Physical Masterclass — Lagos",
         eventDate: "2026-12-05",
         eventTime: "8:00 AM WAT",
         city: "Lagos",
         status: "confirmed",
         createdAt: serverTimestamp(),
       });
+      savedToDatabase = true;
     } catch (firestoreErr) {
       console.error("Firestore logging error (becoming_lagos_registrations):", firestoreErr);
     }
@@ -64,6 +66,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({
       success: true,
       registrationId,
+      savedToDatabase,
       confirmationSent,
       adminNotified,
     });

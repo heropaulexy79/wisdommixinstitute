@@ -71,7 +71,7 @@ const CURRICULUM = [
 const FAQS = [
   {
     q: "IS IT REALLY FREE?",
-    a: "Yes. Attendance for the BECOMING Lagos Physical Masterclass is 100% free. However, registration is strictly required so we can reserve your seat and share venue logistics with you ahead of time.",
+    a: "Yes. Attendance for the Physical Masterclass in Lagos is 100% free. However, registration is strictly required so we can reserve your seat and share venue logistics with you ahead of time.",
   },
   {
     q: "WHERE IN LAGOS IS THE VENUE?",
@@ -92,11 +92,10 @@ const FAQS = [
 ];
 
 const MARQUEE_ITEMS = [
-  "BECOMING",
+  "PHYSICAL MASTERCLASS",
   "LAGOS",
   "SAT. 5TH DEC, 2026",
   "8AM WAT",
-  "PHYSICAL MASTERCLASS",
   "WITH JOSEPH ADENIRAN",
   "FREE ENTRY",
   "REGISTRATION REQUIRED",
@@ -173,7 +172,7 @@ export default function BecomingAbjClient() {
 
     setSubmitting(true);
     try {
-      const res = await fetch("/api/becoming-lagos/register", {
+      const res = await fetch("/api/physical-masterclass/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -217,9 +216,9 @@ export default function BecomingAbjClient() {
       {/* ========================================================= */}
       <section className="relative pt-10 md:pt-14 pb-12 md:pb-16 border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          {/* Giant BECOMING Display Title */}
-          <h1 className="font-display text-[#c4f849] uppercase tracking-tight leading-[0.86] text-[clamp(4.2rem,17.5vw,13.5rem)] text-center sm:text-left select-none">
-            BECOMING
+          {/* Giant PHYSICAL MASTERCLASS Display Title */}
+          <h1 className="font-display text-[#c4f849] uppercase tracking-tight leading-[0.88] text-[clamp(3.2rem,11vw,9.5rem)] text-center sm:text-left select-none">
+            PHYSICAL MASTERCLASS
           </h1>
 
           {/* Sub-header row: LAGOS + Event Meta + CTA */}
@@ -371,7 +370,7 @@ export default function BecomingAbjClient() {
                 <div className="relative aspect-[4/5] w-full max-w-[300px] mx-auto bg-[#18b86a] p-1.5">
                   <div className="relative w-full h-full overflow-hidden bg-[#04241e]">
                     <Image
-                      src="/mentor.jpeg"
+                      src="/0W5A5829.jpg.jpeg"
                       alt="Joseph Adeniran"
                       fill
                       className="object-cover object-top"
@@ -390,7 +389,7 @@ export default function BecomingAbjClient() {
                   Author of transformational books including <em>The Leading Mind</em>, <em>Kingdom Power and Blessing</em>, <em>One of a Kind</em>, and <em>The Rod of Strength</em>, Joseph has mentored emerging leaders, entrepreneurs, and professionals across Nigeria and beyond.
                 </p>
                 <p>
-                  At <strong>BECOMING Lagos</strong>, he brings his proven frameworks into a single, intensive physical room — breaking down the exact mental shifts, execution disciplines, and positioning principles that turn raw potential into measurable authority.
+                  At the <strong>Physical Masterclass</strong>, he brings his proven frameworks into a single, intensive physical room — breaking down the exact mental shifts, execution disciplines, and positioning principles that turn raw potential into measurable authority.
                 </p>
                 <div className="pt-2 flex flex-wrap gap-2">
                   {["Leadership Strategy", "Mind Transformation", "Personal Execution", "1-on-1 Mentorship"].map(
@@ -613,7 +612,7 @@ export default function BecomingAbjClient() {
                 YOUR SEAT
               </h2>
               <p className="mt-5 text-sm text-white/75 leading-relaxed">
-                Fill out the form to lock in your spot for the <strong className="text-white">BECOMING Lagos Physical Masterclass</strong> on Saturday, 5th December 2026 at 8:00 AM WAT.
+                Fill out the form to lock in your spot for the <strong className="text-white">Physical Masterclass</strong> in Lagos on Saturday, 5th December 2026 at 8:00 AM WAT.
               </p>
               <p className="mt-3 text-xs text-white/55 leading-relaxed">
                 You&apos;ll receive an instant confirmation email with your registration ID, and exact Lagos venue directions before the event.
@@ -639,7 +638,7 @@ export default function BecomingAbjClient() {
                   </div>
 
                   <p className="text-sm text-white/80 leading-relaxed">
-                    Your seat for <strong className="text-white">BECOMING Lagos — Physical Masterclass</strong> (Sat. 5th Dec, 2026 • 8:00 AM WAT) has been reserved.
+                    Your seat for the <strong className="text-white">Physical Masterclass</strong> in Lagos (Sat. 5th Dec, 2026 • 8:00 AM WAT) has been reserved.
                   </p>
 
                   <div className="bg-[#04241e] border border-white/10 p-5 space-y-2.5 text-sm">
@@ -819,7 +818,7 @@ export default function BecomingAbjClient() {
                   HELP KEEP THIS ROOM FREE FOR LAGOS
                 </h3>
                 <p className="text-sm text-white/75 leading-relaxed">
-                  Attendance at the <strong className="text-white">BECOMING Lagos Physical Masterclass</strong> is completely free. If you feel led to support the vision, venue, and logistics of this program, you can give using the bank details provided.
+                  Attendance at the <strong className="text-white">Physical Masterclass</strong> in Lagos is completely free. If you feel led to support the vision, venue, and logistics of this program, you can give using the bank details provided.
                 </p>
               </div>
 
@@ -920,12 +919,12 @@ export default function BecomingAbjClient() {
       </section>
 
       {/* ========================================================= */}
-      {/* 10. GIANT BECOMING FOOTER BANNER                          */}
+      {/* 10. GIANT PHYSICAL MASTERCLASS FOOTER BANNER              */}
       {/* ========================================================= */}
       <section className="pt-14 pb-12 bg-[#031a15]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="font-display text-[#c4f849] uppercase tracking-tight leading-[0.86] text-[clamp(4.2rem,17.5vw,13.5rem)] text-center sm:text-left select-none">
-            BECOMING
+          <div className="font-display text-[#c4f849] uppercase tracking-tight leading-[0.88] text-[clamp(3.2rem,11vw,9.5rem)] text-center sm:text-left select-none">
+            PHYSICAL MASTERCLASS
           </div>
           <div className="mt-6 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-white/55">
             <p className="font-bold uppercase tracking-widest text-white/80">

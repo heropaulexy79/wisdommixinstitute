@@ -348,23 +348,23 @@ export async function sendBecomingAbjConfirmationEmail(details: BecomingAbjRegis
   const mailOptions = {
     from: `"${fromName}" <${smtpEmail}>`,
     to: details.email,
-    subject: "Seat Reserved: BECOMING Lagos — Physical Masterclass (Dec 5, 2026)",
+    subject: "Seat Reserved: Physical Masterclass — Lagos (Dec 5, 2026)",
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 24px; background-color: #04241e; color: #f3f7f4; border-radius: 12px;">
         <div style="border-bottom: 2px solid #c4f849; padding-bottom: 16px; margin-bottom: 24px;">
-          <h1 style="color: #c4f849; margin: 0; font-size: 32px; letter-spacing: 2px; text-transform: uppercase;">BECOMING — LAGOS</h1>
-          <p style="margin: 6px 0 0 0; color: #a7c4bc; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Physical Masterclass with Joseph Adeniran</p>
+          <h1 style="color: #c4f849; margin: 0; font-size: 30px; letter-spacing: 2px; text-transform: uppercase;">PHYSICAL MASTERCLASS</h1>
+          <p style="margin: 6px 0 0 0; color: #a7c4bc; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Lagos • With Joseph Adeniran</p>
         </div>
 
         <h2 style="color: #ffffff; margin-top: 0;">Your Seat is Confirmed, ${safeName}!</h2>
         <p style="color: #d6e4df; line-height: 1.6;">
-          Thank you for registering for <strong>BECOMING Lagos — Physical Masterclass</strong>. We are excited to host you for a transformative in-person session.
+          Thank you for registering for the <strong>Physical Masterclass</strong> in Lagos. We are excited to host you for a transformative in-person session.
         </p>
 
         <table style="width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; background-color: #031915; border-radius: 8px; overflow: hidden;">
           <tr>
             <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Event</td>
-            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">BECOMING Lagos — Physical Masterclass</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">Physical Masterclass (Lagos)</td>
           </tr>
           <tr>
             <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Host</td>
@@ -454,10 +454,10 @@ export async function sendBecomingAbjAdminNotificationEmail(details: BecomingAbj
     from: `"${fromName}" <${smtpEmail}>`,
     to: BECOMING_LAGOS_ADMIN_EMAIL,
     replyTo: details.email || undefined,
-    subject: `New BECOMING Lagos Registration: ${details.fullName}`,
+    subject: `New Physical Masterclass Registration: ${details.fullName}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-        <h2 style="color: #051a14; margin-top: 0;">New Registration — BECOMING Lagos</h2>
+        <h2 style="color: #051a14; margin-top: 0;">New Registration — Physical Masterclass (Lagos)</h2>
         <p style="color: #444;">Someone just reserved a seat for the Physical Masterclass (Sat. 5th Dec, 2026 • 8:00 AM WAT).</p>
         <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px;">
           <tr>
@@ -541,17 +541,17 @@ export async function sendBecomingLagosVenueEmail(details: BecomingLagosVenueEma
   const mailOptions = {
     from: `"${fromName}" <${smtpEmail}>`,
     to: details.to,
-    subject: "Venue Details: BECOMING Lagos — Physical Masterclass (Sat. Dec 5, 8AM WAT)",
+    subject: "Venue Details: Physical Masterclass — Lagos (Sat. Dec 5, 8AM WAT)",
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 24px; background-color: #04241e; color: #f3f7f4; border-radius: 12px;">
         <div style="border-bottom: 2px solid #c4f849; padding-bottom: 16px; margin-bottom: 24px;">
-          <h1 style="color: #c4f849; margin: 0; font-size: 32px; letter-spacing: 2px; text-transform: uppercase;">BECOMING — LAGOS</h1>
-          <p style="margin: 6px 0 0 0; color: #a7c4bc; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Venue Announcement • Physical Masterclass</p>
+          <h1 style="color: #c4f849; margin: 0; font-size: 30px; letter-spacing: 2px; text-transform: uppercase;">PHYSICAL MASTERCLASS</h1>
+          <p style="margin: 6px 0 0 0; color: #a7c4bc; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Venue Announcement • Lagos</p>
         </div>
 
         <h2 style="color: #ffffff; margin-top: 0;">Hi ${safeName}, here is the Venue!</h2>
         <p style="color: #d6e4df; line-height: 1.6;">
-          We are excited to welcome you to <strong>BECOMING Lagos — Physical Masterclass with Joseph Adeniran</strong>. Below are the confirmed venue and event details:
+          We are excited to welcome you to the <strong>Physical Masterclass with Joseph Adeniran</strong> in Lagos. Below are the confirmed venue and event details:
         </p>
 
         <table style="width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; background-color: #031915; border-radius: 8px; overflow: hidden;">
