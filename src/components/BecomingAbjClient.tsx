@@ -18,7 +18,7 @@ import {
   Mail,
 } from "lucide-react";
 
-const EVENT_TARGET_ISO = "2026-12-05T10:00:00+01:00"; // Sat 5th Dec 2026, 10:00 AM WAT
+const EVENT_TARGET_ISO = "2026-12-05T08:00:00+01:00"; // Sat 5th Dec 2026, 8:00 AM WAT
 
 const CURRICULUM = [
   {
@@ -71,11 +71,11 @@ const CURRICULUM = [
 const FAQS = [
   {
     q: "IS IT REALLY FREE?",
-    a: "Yes. Attendance for the BECOMING Abuja Physical Masterclass is 100% free. However, registration is strictly required so we can reserve your seat and share venue logistics with you ahead of time.",
+    a: "Yes. Attendance for the BECOMING Lagos Physical Masterclass is 100% free. However, registration is strictly required so we can reserve your seat and share venue logistics with you ahead of time.",
   },
   {
-    q: "WHERE IN ABUJA IS THE VENUE?",
-    a: "The masterclass holds physically in Abuja, Nigeria on Saturday, 5th December 2026 at 10:00 AM WAT. Exact venue address and check-in directions will be sent directly to all registered attendees via email and WhatsApp.",
+    q: "WHERE IN LAGOS IS THE VENUE?",
+    a: "The masterclass holds physically in Lagos, Nigeria on Saturday, 5th December 2026 at 8:00 AM WAT. Exact venue address and check-in directions will be sent directly to all registered attendees via email and WhatsApp.",
   },
   {
     q: "WHO SHOULD ATTEND THIS MASTERCLASS?",
@@ -83,7 +83,7 @@ const FAQS = [
   },
   {
     q: "WHAT SHOULD I COME WITH?",
-    a: "Come with a notebook, a pen, your biggest questions, and a mind ready to engage and execute. Doors open early — we recommend arriving at least 20 minutes before 10:00 AM WAT.",
+    a: "Come with a notebook, a pen, your biggest questions, and a mind ready to engage and execute. Doors open early — we recommend arriving at least 20 minutes before 8:00 AM WAT.",
   },
   {
     q: "CAN I SUPPORT OR PARTNER WITH THE PROGRAM?",
@@ -93,9 +93,9 @@ const FAQS = [
 
 const MARQUEE_ITEMS = [
   "BECOMING",
-  "ABUJA",
+  "LAGOS",
   "SAT. 5TH DEC, 2026",
-  "10AM WAT",
+  "8AM WAT",
   "PHYSICAL MASTERCLASS",
   "WITH JOSEPH ADENIRAN",
   "FREE ENTRY",
@@ -173,7 +173,7 @@ export default function BecomingAbjClient() {
 
     setSubmitting(true);
     try {
-      const res = await fetch("/api/becoming-abj/register", {
+      const res = await fetch("/api/becoming-lagos/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -222,11 +222,11 @@ export default function BecomingAbjClient() {
             BECOMING
           </h1>
 
-          {/* Sub-header row: ABUJA + Event Meta + CTA */}
+          {/* Sub-header row: LAGOS + Event Meta + CTA */}
           <div className="mt-5 md:mt-7 flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="max-w-md">
               <p className="font-display text-3xl sm:text-4xl md:text-5xl tracking-wide text-white uppercase leading-none">
-                ABUJA
+                LAGOS
               </p>
               <p className="mt-3 text-xs sm:text-sm text-white/75 leading-relaxed">
                 A free in-person <span className="text-white font-semibold">Physical Masterclass with Joseph Adeniran</span> — built for leaders, builders, and thinkers ready to move from intention to disciplined execution.
@@ -239,7 +239,7 @@ export default function BecomingAbjClient() {
                   SAT. 5TH DEC, 2026
                 </span>
                 <span className="inline-block border border-white/25 text-white font-bold text-xs uppercase tracking-wider px-3.5 py-1.5">
-                  10AM WAT • FREE ENTRY
+                  8AM WAT • FREE ENTRY
                 </span>
               </div>
 
@@ -267,7 +267,7 @@ export default function BecomingAbjClient() {
               <div className="relative w-full max-w-[440px] aspect-[4/5] overflow-hidden shadow-2xl border border-white/15">
                 <Image
                   src="/PHYSICAL MASTERCLASS.png"
-                  alt="Physical Masterclass with Joseph Adeniran — Sat. 5th Dec, 2026, 10AM WAT"
+                  alt="Physical Masterclass with Joseph Adeniran — Sat. 5th Dec, 2026, 8AM WAT"
                   fill
                   priority
                   className="object-cover"
@@ -284,7 +284,7 @@ export default function BecomingAbjClient() {
                     01 / IN-PERSON
                   </span>
                   <span className="text-[11px] font-bold uppercase tracking-widest text-[#f5c518]">
-                    ABUJA
+                    LAGOS
                   </span>
                 </div>
                 <div className="mt-5">
@@ -292,7 +292,7 @@ export default function BecomingAbjClient() {
                     PHYSICAL MASTERCLASS
                   </h2>
                   <p className="mt-1.5 text-xs text-white/70 leading-relaxed">
-                    No distractions. One focused room in Abuja designed for deep clarity, strategy, and direct interaction.
+                    No distractions. One focused room in Lagos designed for deep clarity, strategy, and direct interaction.
                   </p>
                 </div>
               </div>
@@ -390,7 +390,7 @@ export default function BecomingAbjClient() {
                   Author of transformational books including <em>The Leading Mind</em>, <em>Kingdom Power and Blessing</em>, <em>One of a Kind</em>, and <em>The Rod of Strength</em>, Joseph has mentored emerging leaders, entrepreneurs, and professionals across Nigeria and beyond.
                 </p>
                 <p>
-                  At <strong>BECOMING Abuja</strong>, he brings his proven frameworks into a single, intensive physical room — breaking down the exact mental shifts, execution disciplines, and positioning principles that turn raw potential into measurable authority.
+                  At <strong>BECOMING Lagos</strong>, he brings his proven frameworks into a single, intensive physical room — breaking down the exact mental shifts, execution disciplines, and positioning principles that turn raw potential into measurable authority.
                 </p>
                 <div className="pt-2 flex flex-wrap gap-2">
                   {["Leadership Strategy", "Mind Transformation", "Personal Execution", "1-on-1 Mentorship"].map(
@@ -562,7 +562,7 @@ export default function BecomingAbjClient() {
                   Time
                 </p>
                 <p className="font-display text-lg uppercase tracking-wide text-white mt-0.5">
-                  10:00 AM WAT
+                  8:00 AM WAT
                 </p>
               </div>
             </div>
@@ -574,7 +574,7 @@ export default function BecomingAbjClient() {
                   Location
                 </p>
                 <p className="font-display text-lg uppercase tracking-wide text-white mt-0.5">
-                  ABUJA, NIGERIA
+                  LAGOS, NIGERIA
                 </p>
                 <p className="text-[11px] text-white/55">Venue sent upon registration</p>
               </div>
@@ -613,10 +613,10 @@ export default function BecomingAbjClient() {
                 YOUR SEAT
               </h2>
               <p className="mt-5 text-sm text-white/75 leading-relaxed">
-                Fill out the form to lock in your spot for the <strong className="text-white">BECOMING Abuja Physical Masterclass</strong> on Saturday, 5th December 2026 at 10:00 AM WAT.
+                Fill out the form to lock in your spot for the <strong className="text-white">BECOMING Lagos Physical Masterclass</strong> on Saturday, 5th December 2026 at 8:00 AM WAT.
               </p>
               <p className="mt-3 text-xs text-white/55 leading-relaxed">
-                You&apos;ll receive an instant confirmation email with your registration ID, and exact Abuja venue directions before the event.
+                You&apos;ll receive an instant confirmation email with your registration ID, and exact Lagos venue directions before the event.
               </p>
             </div>
 
@@ -639,7 +639,7 @@ export default function BecomingAbjClient() {
                   </div>
 
                   <p className="text-sm text-white/80 leading-relaxed">
-                    Your seat for <strong className="text-white">BECOMING Abuja — Physical Masterclass</strong> (Sat. 5th Dec, 2026 • 10:00 AM WAT) has been reserved.
+                    Your seat for <strong className="text-white">BECOMING Lagos — Physical Masterclass</strong> (Sat. 5th Dec, 2026 • 8:00 AM WAT) has been reserved.
                   </p>
 
                   <div className="bg-[#04241e] border border-white/10 p-5 space-y-2.5 text-sm">
@@ -816,10 +816,10 @@ export default function BecomingAbjClient() {
             <div className="p-6 sm:p-8 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-6 space-y-3">
                 <h3 className="font-display text-3xl sm:text-4xl uppercase tracking-wide text-white">
-                  HELP KEEP THIS ROOM FREE FOR ABUJA
+                  HELP KEEP THIS ROOM FREE FOR LAGOS
                 </h3>
                 <p className="text-sm text-white/75 leading-relaxed">
-                  Attendance at the <strong className="text-white">BECOMING Abuja Physical Masterclass</strong> is completely free. If you feel led to support the vision, venue, and logistics of this program, you can give using the bank details provided.
+                  Attendance at the <strong className="text-white">BECOMING Lagos Physical Masterclass</strong> is completely free. If you feel led to support the vision, venue, and logistics of this program, you can give using the bank details provided.
                 </p>
               </div>
 
@@ -929,7 +929,7 @@ export default function BecomingAbjClient() {
           </div>
           <div className="mt-6 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-white/55">
             <p className="font-bold uppercase tracking-widest text-white/80">
-              ABUJA • SAT. 5TH DEC, 2026 • 10:00 AM WAT
+              LAGOS • SAT. 5TH DEC, 2026 • 8:00 AM WAT
             </p>
             <p>Physical Masterclass with Joseph Adeniran — NexLeadership Community</p>
           </div>

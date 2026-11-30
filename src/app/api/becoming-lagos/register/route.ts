@@ -24,26 +24,28 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Please enter a valid phone / WhatsApp number." }, { status: 400 });
     }
 
-    const registrationId = `ABJ-${Date.now().toString(36).toUpperCase()}-${Math.random()
+    const registrationId = `LOS-${Date.now().toString(36).toUpperCase()}-${Math.random()
       .toString(36)
       .slice(2, 6)
       .toUpperCase()}`;
 
     // Log registration to Firestore (best-effort)
     try {
-      await addDoc(collection(db, "becoming_abj_registrations"), {
+      await addDoc(collection(db, "becoming_lagos_registrations"), {
         registrationId,
         fullName,
         email,
         phone,
         expectations,
-        event: "BECOMING Abuja — Physical Masterclass",
+        event: "BECOMING Lagos — Physical Masterclass",
         eventDate: "2026-12-05",
+        eventTime: "8:00 AM WAT",
+        city: "Lagos",
         status: "confirmed",
         createdAt: serverTimestamp(),
       });
     } catch (firestoreErr) {
-      console.error("Firestore logging error (becoming_abj_registrations):", firestoreErr);
+      console.error("Firestore logging error (becoming_lagos_registrations):", firestoreErr);
     }
 
     const details = {
@@ -66,7 +68,7 @@ export async function POST(req: NextRequest) {
       adminNotified,
     });
   } catch (error) {
-    console.error("Becoming Abuja registration error:", error);
+    console.error("Becoming Lagos registration error:", error);
     return NextResponse.json(
       { error: "Something went wrong while processing your registration. Please try again." },
       { status: 500 }

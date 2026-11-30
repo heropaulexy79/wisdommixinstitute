@@ -347,23 +347,23 @@ export async function sendBecomingAbjConfirmationEmail(details: BecomingAbjRegis
   const mailOptions = {
     from: `"${fromName}" <${smtpEmail}>`,
     to: details.email,
-    subject: "Seat Reserved: BECOMING Abuja — Physical Masterclass (Dec 5, 2026)",
+    subject: "Seat Reserved: BECOMING Lagos — Physical Masterclass (Dec 5, 2026)",
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 24px; background-color: #04241e; color: #f3f7f4; border-radius: 12px;">
         <div style="border-bottom: 2px solid #c4f849; padding-bottom: 16px; margin-bottom: 24px;">
-          <h1 style="color: #c4f849; margin: 0; font-size: 32px; letter-spacing: 2px; text-transform: uppercase;">BECOMING — ABUJA</h1>
+          <h1 style="color: #c4f849; margin: 0; font-size: 32px; letter-spacing: 2px; text-transform: uppercase;">BECOMING — LAGOS</h1>
           <p style="margin: 6px 0 0 0; color: #a7c4bc; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Physical Masterclass with Joseph Adeniran</p>
         </div>
 
         <h2 style="color: #ffffff; margin-top: 0;">Your Seat is Confirmed, ${safeName}!</h2>
         <p style="color: #d6e4df; line-height: 1.6;">
-          Thank you for registering for <strong>BECOMING Abuja — Physical Masterclass</strong>. We are excited to host you for a transformative in-person session.
+          Thank you for registering for <strong>BECOMING Lagos — Physical Masterclass</strong>. We are excited to host you for a transformative in-person session.
         </p>
 
         <table style="width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; background-color: #031915; border-radius: 8px; overflow: hidden;">
           <tr>
             <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Event</td>
-            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">BECOMING Abuja — Physical Masterclass</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">BECOMING Lagos — Physical Masterclass</td>
           </tr>
           <tr>
             <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Host</td>
@@ -375,7 +375,11 @@ export async function sendBecomingAbjConfirmationEmail(details: BecomingAbjRegis
           </tr>
           <tr>
             <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Time</td>
-            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">10:00 AM WAT</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">8:00 AM WAT</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Venue</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">Lagos (Venue will be sent to registered participants)</td>
           </tr>
           <tr>
             <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Admission</td>
@@ -387,10 +391,16 @@ export async function sendBecomingAbjConfirmationEmail(details: BecomingAbjRegis
           </tr>
         </table>
 
+        <div style="margin: 20px 0; padding: 14px 16px; background-color: #031915; border: 1px solid #0d3a30; border-radius: 6px;">
+          <p style="margin: 0; color: #d6e4df; font-size: 13px; line-height: 1.6;">
+            <strong style="color: #c4f849;">Venue Notice:</strong> The exact Lagos venue address and directions will be sent directly to all registered participants ahead of the event.
+          </p>
+        </div>
+
         <div style="margin: 24px 0; padding: 16px; background-color: #07332a; border-left: 4px solid #c4f849; border-radius: 4px;">
           <h4 style="margin: 0 0 6px 0; color: #c4f849;">Support the Program</h4>
           <p style="margin: 0 0 8px 0; color: #d6e4df; font-size: 13px; line-height: 1.5;">
-            Attendance is completely free. If you would like to support or partner with the Abuja Physical Masterclass, you can send your support to:
+            Attendance is completely free. If you would like to support or partner with the Lagos Physical Masterclass, you can send your support to:
           </p>
           <p style="margin: 0; color: #ffffff; font-size: 13px; line-height: 1.6;">
             <strong>Account Name:</strong> Joseph Adeniran Oluwaseun<br/>
@@ -400,7 +410,7 @@ export async function sendBecomingAbjConfirmationEmail(details: BecomingAbjRegis
         </div>
 
         <p style="color: #8fb3a8; font-size: 13px; line-height: 1.6;">
-          Keep an eye on your inbox for exact venue directions and pre-event reminders as we approach December 5th.
+          Please keep an eye on your inbox as we approach December 5th.
         </p>
 
         <hr style="border: 0; border-top: 1px solid #0d3a30; margin: 24px 0;">
@@ -443,11 +453,11 @@ export async function sendBecomingAbjAdminNotificationEmail(details: BecomingAbj
     from: `"${fromName}" <${smtpEmail}>`,
     to: MENTORSHIP_ADMIN_EMAIL,
     replyTo: details.email || undefined,
-    subject: `New BECOMING Abuja Registration: ${details.fullName}`,
+    subject: `New BECOMING Lagos Registration: ${details.fullName}`,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
-        <h2 style="color: #051a14; margin-top: 0;">New Registration — BECOMING Abuja</h2>
-        <p style="color: #444;">Someone just reserved a seat for the Physical Masterclass (Sat. 5th Dec, 2026 • 10AM WAT).</p>
+        <h2 style="color: #051a14; margin-top: 0;">New Registration — BECOMING Lagos</h2>
+        <p style="color: #444;">Someone just reserved a seat for the Physical Masterclass (Sat. 5th Dec, 2026 • 8:00 AM WAT).</p>
         <table style="width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 14px;">
           <tr>
             <td style="padding: 8px 0; color: #666; border-bottom: 1px solid #f0f0f0;">Full Name</td>

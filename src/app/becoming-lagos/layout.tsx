@@ -8,13 +8,13 @@ const anton = Anton({
 });
 
 export const metadata: Metadata = {
-  title: "BECOMING Abuja — Physical Masterclass with Joseph Adeniran",
+  title: "BECOMING Lagos — Physical Masterclass with Joseph Adeniran",
   description:
-    "Join Joseph Adeniran in Abuja on Saturday, 5th December 2026 at 10:00 AM WAT for the BECOMING Physical Masterclass. Attendance is free — registration required.",
+    "Join Joseph Adeniran in Lagos on Saturday, 5th December 2026 at 8:00 AM WAT for the BECOMING Physical Masterclass. Attendance is free — registration required.",
   openGraph: {
-    title: "BECOMING Abuja — Physical Masterclass with Joseph Adeniran",
+    title: "BECOMING Lagos — Physical Masterclass with Joseph Adeniran",
     description:
-      "Saturday, 5th December 2026 • 10:00 AM WAT • Attendance is Free (Registration Required).",
+      "Saturday, 5th December 2026 • 8:00 AM WAT • Attendance is Free (Registration Required).",
     images: ["/PHYSICAL MASTERCLASS.png"],
   },
 };
