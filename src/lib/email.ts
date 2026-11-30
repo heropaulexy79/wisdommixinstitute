@@ -141,6 +141,7 @@ export interface MentorshipBookingEmailDetails {
 }
 
 const MENTORSHIP_ADMIN_EMAIL = "Adeniranjoseph32@gmail.com";
+const BECOMING_LAGOS_ADMIN_EMAIL = "wisdomseriesofficial@gmail.com";
 
 function escapeHtml(value: string): string {
   return value
@@ -451,7 +452,7 @@ export async function sendBecomingAbjAdminNotificationEmail(details: BecomingAbj
 
   const mailOptions = {
     from: `"${fromName}" <${smtpEmail}>`,
-    to: MENTORSHIP_ADMIN_EMAIL,
+    to: BECOMING_LAGOS_ADMIN_EMAIL,
     replyTo: details.email || undefined,
     subject: `New BECOMING Lagos Registration: ${details.fullName}`,
     html: `

@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
     const testEmail =
       typeof body.testEmail === "string" && body.testEmail.trim()
         ? body.testEmail.trim()
-        : "Adeniranjoseph32@gmail.com";
+        : "wisdomseriesofficial@gmail.com";
 
     if (!venueName || !venueAddress) {
       return NextResponse.json(
