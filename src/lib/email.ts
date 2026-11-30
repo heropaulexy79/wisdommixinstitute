@@ -491,3 +491,105 @@ export async function sendBecomingAbjAdminNotificationEmail(details: BecomingAbj
     return false;
   }
 }
+
+export interface BecomingLagosVenueEmailDetails {
+  to: string;
+  fullName: string;
+  venueName: string;
+  venueAddress: string;
+  mapsLink?: string;
+  extraNote?: string;
+}
+
+export async function sendBecomingLagosVenueEmail(details: BecomingLagosVenueEmailDetails) {
+  if (!smtpEmail || !smtpPassword) {
+    console.error("SMTP_EMAIL or SMTP_PASSWORD environment variables are missing!");
+    return false;
+  }
+
+  if (!details.to) return false;
+
+  const safeName = escapeHtml(details.fullName || "Participant");
+  const safeVenueName = escapeHtml(details.venueName);
+  const safeVenueAddress = escapeHtml(details.venueAddress);
+  const safeExtraNote = details.extraNote ? escapeHtml(details.extraNote) : "";
+  const safeMapsLink =
+    details.mapsLink && /^https?:\/\//i.test(details.mapsLink.trim())
+      ? details.mapsLink.trim()
+      : "";
+
+  const mapsButtonHtml = safeMapsLink
+    ? `
+        <div style="margin: 24px 0; text-align: center;">
+          <a href="${escapeHtml(safeMapsLink)}" style="background-color: #c4f849; color: #04241e; padding: 14px 28px; text-decoration: none; font-weight: bold; text-transform: uppercase; font-size: 13px; letter-spacing: 1px; display: inline-block;">
+            Open Venue in Google Maps
+          </a>
+        </div>
+      `
+    : "";
+
+  const extraNoteHtml = safeExtraNote
+    ? `
+        <div style="margin: 20px 0; padding: 14px 16px; background-color: #07332a; border-left: 4px solid #c4f849; border-radius: 4px;">
+          <h4 style="margin: 0 0 6px 0; color: #c4f849;">Important Information</h4>
+          <p style="margin: 0; color: #d6e4df; font-size: 13px; line-height: 1.6; white-space: pre-wrap;">${safeExtraNote}</p>
+        </div>
+      `
+    : "";
+
+  const mailOptions = {
+    from: `"${fromName}" <${smtpEmail}>`,
+    to: details.to,
+    subject: "Venue Details: BECOMING Lagos — Physical Masterclass (Sat. Dec 5, 8AM WAT)",
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 24px; background-color: #04241e; color: #f3f7f4; border-radius: 12px;">
+        <div style="border-bottom: 2px solid #c4f849; padding-bottom: 16px; margin-bottom: 24px;">
+          <h1 style="color: #c4f849; margin: 0; font-size: 32px; letter-spacing: 2px; text-transform: uppercase;">BECOMING — LAGOS</h1>
+          <p style="margin: 6px 0 0 0; color: #a7c4bc; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Venue Announcement • Physical Masterclass</p>
+        </div>
+
+        <h2 style="color: #ffffff; margin-top: 0;">Hi ${safeName}, here is the Venue!</h2>
+        <p style="color: #d6e4df; line-height: 1.6;">
+          We are excited to welcome you to <strong>BECOMING Lagos — Physical Masterclass with Joseph Adeniran</strong>. Below are the confirmed venue and event details:
+        </p>
+
+        <table style="width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; background-color: #031915; border-radius: 8px; overflow: hidden;">
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Date</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #c4f849; text-align: right; border-bottom: 1px solid #0d3a30;">Saturday, 5th December, 2026</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Time</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">8:00 AM WAT</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Venue</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">${safeVenueName}</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8;">Address</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #d6e4df; text-align: right;">${safeVenueAddress}</td>
+          </tr>
+        </table>
+
+        ${mapsButtonHtml}
+        ${extraNoteHtml}
+
+        <p style="color: #8fb3a8; font-size: 13px; line-height: 1.6;">
+          We recommend arriving 15–20 minutes early with a notebook and pen. See you there!
+        </p>
+
+        <hr style="border: 0; border-top: 1px solid #0d3a30; margin: 24px 0;">
+        <p style="color: #6c9186; font-size: 12px; text-align: center; margin: 0;">&copy; ${new Date().getFullYear()} NexLeadership Community. All rights reserved.</p>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error(`Error sending venue email to ${details.to}:`, error);
+    return false;
+  }
+}
