@@ -34,6 +34,8 @@ export async function POST(req: NextRequest) {
     const venueAddress = typeof body.venueAddress === "string" ? body.venueAddress.trim() : "";
     const mapsLink = typeof body.mapsLink === "string" ? body.mapsLink.trim() : "";
     const extraNote = typeof body.extraNote === "string" ? body.extraNote.trim() : "";
+    const emailType: "venue" | "reminder" =
+      body.emailType === "reminder" ? "reminder" : "venue";
     const testOnly = Boolean(body.testOnly);
     const testEmail =
       typeof body.testEmail === "string" && body.testEmail.trim()
@@ -55,6 +57,7 @@ export async function POST(req: NextRequest) {
         venueAddress,
         mapsLink: mapsLink || undefined,
         extraNote: extraNote || undefined,
+        emailType,
       });
 
       return NextResponse.json({
@@ -110,6 +113,7 @@ export async function POST(req: NextRequest) {
             venueAddress,
             mapsLink: mapsLink || undefined,
             extraNote: extraNote || undefined,
+            emailType,
           })
         )
       );

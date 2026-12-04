@@ -39,7 +39,8 @@ export default function BecomingLagosAdminPage() {
   const [search, setSearch] = useState("");
   const [downloading, setDownloading] = useState(false);
 
-  // Venue broadcast state
+  // Venue / Reminder broadcast state
+  const [emailType, setEmailType] = useState<"reminder" | "venue">("reminder");
   const [venueName, setVenueName] = useState("");
   const [venueAddress, setVenueAddress] = useState("");
   const [mapsLink, setMapsLink] = useState("");
@@ -135,8 +136,9 @@ export default function BecomingLagosAdminPage() {
     }
 
     if (!testOnly) {
+      const label = emailType === "reminder" ? "tomorrow's reminder + venue" : "venue details";
       const confirmed = window.confirm(
-        `Send the venue details email to ALL ${registrations.length} registered participant(s) now?`
+        `Send the ${label} email to ALL ${registrations.length} registered participant(s) now?`
       );
       if (!confirmed) return;
     }
@@ -154,6 +156,7 @@ export default function BecomingLagosAdminPage() {
           venueAddress: venueAddress.trim(),
           mapsLink: mapsLink.trim(),
           extraNote: extraNote.trim(),
+          emailType,
           testOnly,
         }),
       });
@@ -162,20 +165,21 @@ export default function BecomingLagosAdminPage() {
       if (!res.ok || !data.success) {
         setVenueResult({
           type: "error",
-          message: data.error || "Failed to send venue email.",
+          message: data.error || "Failed to send email.",
         });
         return;
       }
 
+      const emailLabel = emailType === "reminder" ? "Reminder" : "Venue";
       if (testOnly) {
         setVenueResult({
           type: "success",
-          message: `Test venue email sent to ${data.recipient}. Check your inbox to preview it!`,
+          message: `Test ${emailLabel.toLowerCase()} email sent to ${data.recipient}. Check your inbox to preview it!`,
         });
       } else {
         setVenueResult({
           type: "success",
-          message: `Venue email sent to ${data.sent} of ${data.total} registered participants${
+          message: `${emailLabel} email sent to ${data.sent} of ${data.total} registered participants${
             data.failed > 0 ? ` (${data.failed} failed)` : ""
           }.`,
         });
@@ -348,11 +352,14 @@ export default function BecomingLagosAdminPage() {
           </div>
         </div>
 
-        {/* Broadcast Venue Email Section */}
+        {/* Broadcast Email Section */}
         <div className="border border-[#c4f849]/35 bg-[#031a15] overflow-hidden">
           <div className="bg-[#c4f849] text-[#04241e] px-6 py-3 flex items-center justify-between">
             <span className="font-display text-xl uppercase tracking-wider flex items-center gap-2">
-              <Mail className="w-5 h-5" /> SEND VENUE TO ALL REGISTERED PARTICIPANTS
+              <Mail className="w-5 h-5" />{" "}
+              {emailType === "reminder"
+                ? "SEND TOMORROW'S REMINDER + VENUE TO ALL"
+                : "SEND VENUE TO ALL REGISTERED PARTICIPANTS"}
             </span>
             <span className="text-[10px] font-black uppercase tracking-widest">
               {registrations.length} RECIPIENT{registrations.length === 1 ? "" : "S"}
@@ -360,6 +367,37 @@ export default function BecomingLagosAdminPage() {
           </div>
 
           <div className="p-6 space-y-4">
+            {/* Email Mode Selector */}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setEmailType("reminder");
+                  setVenueResult(null);
+                }}
+                className={`px-4 py-2 text-xs font-black uppercase tracking-wider border transition-colors ${
+                  emailType === "reminder"
+                    ? "bg-[#c4f849] text-[#04241e] border-[#c4f849]"
+                    : "bg-[#04241e] text-white/70 border-white/15 hover:border-white/40"
+                }`}
+              >
+                Tomorrow&apos;s Reminder + Venue
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmailType("venue");
+                  setVenueResult(null);
+                }}
+                className={`px-4 py-2 text-xs font-black uppercase tracking-wider border transition-colors ${
+                  emailType === "venue"
+                    ? "bg-[#c4f849] text-[#04241e] border-[#c4f849]"
+                    : "bg-[#04241e] text-white/70 border-white/15 hover:border-white/40"
+                }`}
+              >
+                Venue Announcement
+              </button>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">
@@ -453,7 +491,10 @@ export default function BecomingLagosAdminPage() {
                   </>
                 ) : (
                   <>
-                    <Send className="w-3.5 h-3.5" /> Send Venue to All ({registrations.length})
+                    <Send className="w-3.5 h-3.5" />{" "}
+                    {emailType === "reminder"
+                      ? `Send Reminder to All (${registrations.length})`
+                      : `Send Venue to All (${registrations.length})`}
                   </>
                 )}
               </button>

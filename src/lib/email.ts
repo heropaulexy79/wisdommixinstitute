@@ -500,6 +500,7 @@ export interface BecomingLagosVenueEmailDetails {
   venueAddress: string;
   mapsLink?: string;
   extraNote?: string;
+  emailType?: "venue" | "reminder";
 }
 
 export async function sendBecomingLagosVenueEmail(details: BecomingLagosVenueEmailDetails) {
@@ -510,6 +511,7 @@ export async function sendBecomingLagosVenueEmail(details: BecomingLagosVenueEma
 
   if (!details.to) return false;
 
+  const isReminder = details.emailType === "reminder";
   const safeName = escapeHtml(details.fullName || "Participant");
   const safeVenueName = escapeHtml(details.venueName);
   const safeVenueAddress = escapeHtml(details.venueAddress);
@@ -538,26 +540,46 @@ export async function sendBecomingLagosVenueEmail(details: BecomingLagosVenueEma
       `
     : "";
 
+  const subject = isReminder
+    ? "Reminder: Physical Masterclass is TOMORROW! (Sat. Dec 5, 8AM WAT)"
+    : "Venue Details: Physical Masterclass — Lagos (Sat. Dec 5, 8AM WAT)";
+
+  const headerSubline = isReminder
+    ? "Reminder &amp; Venue • Tomorrow at 8:00 AM WAT"
+    : "Venue Announcement • Lagos";
+
+  const greetingHeading = isReminder
+    ? `Hi ${safeName}, see you TOMORROW!`
+    : `Hi ${safeName}, here is the Venue!`;
+
+  const introParagraph = isReminder
+    ? `This is a friendly reminder that the <strong>Physical Masterclass with Joseph Adeniran</strong> in Lagos is happening <strong>TOMORROW, Saturday, 5th December, 2026 at 8:00 AM WAT</strong>. Here are your venue and event details so you're all set:`
+    : `We are excited to welcome you to the <strong>Physical Masterclass with Joseph Adeniran</strong> in Lagos. Below are the confirmed venue and event details:`;
+
+  const dateDisplay = isReminder
+    ? "TOMORROW — Saturday, 5th December, 2026"
+    : "Saturday, 5th December, 2026";
+
   const mailOptions = {
     from: `"${fromName}" <${smtpEmail}>`,
     to: details.to,
-    subject: "Venue Details: Physical Masterclass — Lagos (Sat. Dec 5, 8AM WAT)",
+    subject,
     html: `
       <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 24px; background-color: #04241e; color: #f3f7f4; border-radius: 12px;">
         <div style="border-bottom: 2px solid #c4f849; padding-bottom: 16px; margin-bottom: 24px;">
           <h1 style="color: #c4f849; margin: 0; font-size: 30px; letter-spacing: 2px; text-transform: uppercase;">PHYSICAL MASTERCLASS</h1>
-          <p style="margin: 6px 0 0 0; color: #a7c4bc; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Venue Announcement • Lagos</p>
+          <p style="margin: 6px 0 0 0; color: #a7c4bc; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">${headerSubline}</p>
         </div>
 
-        <h2 style="color: #ffffff; margin-top: 0;">Hi ${safeName}, here is the Venue!</h2>
+        <h2 style="color: #ffffff; margin-top: 0;">${greetingHeading}</h2>
         <p style="color: #d6e4df; line-height: 1.6;">
-          We are excited to welcome you to the <strong>Physical Masterclass with Joseph Adeniran</strong> in Lagos. Below are the confirmed venue and event details:
+          ${introParagraph}
         </p>
 
         <table style="width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 14px; background-color: #031915; border-radius: 8px; overflow: hidden;">
           <tr>
             <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Date</td>
-            <td style="padding: 12px 16px; font-weight: bold; color: #c4f849; text-align: right; border-bottom: 1px solid #0d3a30;">Saturday, 5th December, 2026</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #c4f849; text-align: right; border-bottom: 1px solid #0d3a30;">${dateDisplay}</td>
           </tr>
           <tr>
             <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Time</td>
