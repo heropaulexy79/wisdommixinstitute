@@ -143,6 +143,16 @@ export interface MentorshipBookingEmailDetails {
 const MENTORSHIP_ADMIN_EMAIL = "Adeniranjoseph32@gmail.com";
 const BECOMING_LAGOS_ADMIN_EMAIL = "wisdomseriesofficial@gmail.com";
 
+export const MASTERCLASS_DEFAULT_VENUE = {
+  venueName: process.env.NEXT_PUBLIC_MASTERCLASS_VENUE_NAME || "SQUAD STUDIO",
+  venueAddress:
+    process.env.NEXT_PUBLIC_MASTERCLASS_VENUE_ADDRESS ||
+    "2nd Floor, Rikaz Shopping Plaza, Salvation bus stop, Opebi, Ikeja, Lagos",
+  mapsLink:
+    process.env.NEXT_PUBLIC_MASTERCLASS_MAPS_LINK ||
+    "https://maps.app.goo.gl/bfBHHYxngyijcZjN6",
+};
+
 function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
@@ -344,6 +354,52 @@ export async function sendBecomingAbjConfirmationEmail(details: BecomingAbjRegis
 
   const safeName = escapeHtml(details.fullName);
   const safeRegId = escapeHtml(details.registrationId);
+  const hasVenue = Boolean(
+    MASTERCLASS_DEFAULT_VENUE.venueName && MASTERCLASS_DEFAULT_VENUE.venueAddress
+  );
+  const safeVenueName = escapeHtml(MASTERCLASS_DEFAULT_VENUE.venueName);
+  const safeVenueAddress = escapeHtml(MASTERCLASS_DEFAULT_VENUE.venueAddress);
+  const safeMapsLink =
+    MASTERCLASS_DEFAULT_VENUE.mapsLink &&
+    /^https?:\/\//i.test(MASTERCLASS_DEFAULT_VENUE.mapsLink.trim())
+      ? MASTERCLASS_DEFAULT_VENUE.mapsLink.trim()
+      : "";
+
+  const venueRowsHtml = hasVenue
+    ? `
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Venue</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #c4f849; text-align: right; border-bottom: 1px solid #0d3a30;">${safeVenueName}</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Address</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">${safeVenueAddress}</td>
+          </tr>
+      `
+    : `
+          <tr>
+            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Venue</td>
+            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">Lagos (Venue will be sent to registered participants)</td>
+          </tr>
+      `;
+
+  const venueNoticeOrMapsHtml = hasVenue
+    ? safeMapsLink
+      ? `
+        <div style="margin: 20px 0; text-align: center;">
+          <a href="${escapeHtml(safeMapsLink)}" style="background-color: #c4f849; color: #04241e; padding: 14px 28px; text-decoration: none; font-weight: bold; text-transform: uppercase; font-size: 13px; letter-spacing: 1px; display: inline-block;">
+            Open Venue in Google Maps
+          </a>
+        </div>
+      `
+      : ""
+    : `
+        <div style="margin: 20px 0; padding: 14px 16px; background-color: #031915; border: 1px solid #0d3a30; border-radius: 6px;">
+          <p style="margin: 0; color: #d6e4df; font-size: 13px; line-height: 1.6;">
+            <strong style="color: #c4f849;">Venue Notice:</strong> The exact Lagos venue address and directions will be sent directly to all registered participants ahead of the event.
+          </p>
+        </div>
+      `;
 
   const mailOptions = {
     from: `"${fromName}" <${smtpEmail}>`,
@@ -378,10 +434,7 @@ export async function sendBecomingAbjConfirmationEmail(details: BecomingAbjRegis
             <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Time</td>
             <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">8:00 AM WAT</td>
           </tr>
-          <tr>
-            <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Venue</td>
-            <td style="padding: 12px 16px; font-weight: bold; color: #ffffff; text-align: right; border-bottom: 1px solid #0d3a30;">Lagos (Venue will be sent to registered participants)</td>
-          </tr>
+          ${venueRowsHtml}
           <tr>
             <td style="padding: 12px 16px; color: #8fb3a8; border-bottom: 1px solid #0d3a30;">Admission</td>
             <td style="padding: 12px 16px; font-weight: bold; color: #c4f849; text-align: right; border-bottom: 1px solid #0d3a30;">FREE (Registered)</td>
@@ -392,11 +445,7 @@ export async function sendBecomingAbjConfirmationEmail(details: BecomingAbjRegis
           </tr>
         </table>
 
-        <div style="margin: 20px 0; padding: 14px 16px; background-color: #031915; border: 1px solid #0d3a30; border-radius: 6px;">
-          <p style="margin: 0; color: #d6e4df; font-size: 13px; line-height: 1.6;">
-            <strong style="color: #c4f849;">Venue Notice:</strong> The exact Lagos venue address and directions will be sent directly to all registered participants ahead of the event.
-          </p>
-        </div>
+        ${venueNoticeOrMapsHtml}
 
         <div style="margin: 24px 0; padding: 16px; background-color: #07332a; border-left: 4px solid #c4f849; border-radius: 4px;">
           <h4 style="margin: 0 0 6px 0; color: #c4f849;">Support the Program</h4>
@@ -493,6 +542,8 @@ export async function sendBecomingAbjAdminNotificationEmail(details: BecomingAbj
   }
 }
 
+export type MasterclassEmailType = "venue" | "reminder" | "tonight" | "morning";
+
 export interface BecomingLagosVenueEmailDetails {
   to: string;
   fullName: string;
@@ -500,7 +551,7 @@ export interface BecomingLagosVenueEmailDetails {
   venueAddress: string;
   mapsLink?: string;
   extraNote?: string;
-  emailType?: "venue" | "reminder";
+  emailType?: MasterclassEmailType;
 }
 
 export async function sendBecomingLagosVenueEmail(details: BecomingLagosVenueEmailDetails) {
@@ -511,7 +562,7 @@ export async function sendBecomingLagosVenueEmail(details: BecomingLagosVenueEma
 
   if (!details.to) return false;
 
-  const isReminder = details.emailType === "reminder";
+  const mode: MasterclassEmailType = details.emailType || "venue";
   const safeName = escapeHtml(details.fullName || "Participant");
   const safeVenueName = escapeHtml(details.venueName);
   const safeVenueAddress = escapeHtml(details.venueAddress);
@@ -540,25 +591,59 @@ export async function sendBecomingLagosVenueEmail(details: BecomingLagosVenueEma
       `
     : "";
 
-  const subject = isReminder
-    ? "Reminder: Physical Masterclass is TOMORROW! (Sat. Dec 5, 8AM WAT)"
-    : "Venue Details: Physical Masterclass — Lagos (Sat. Dec 5, 8AM WAT)";
+  const copyByMode: Record<
+    MasterclassEmailType,
+    {
+      subject: string;
+      headerSubline: string;
+      greetingHeading: string;
+      introParagraph: string;
+      dateDisplay: string;
+      closingParagraph: string;
+    }
+  > = {
+    venue: {
+      subject: "Venue Details: Physical Masterclass — Lagos (Sat. Dec 5, 8AM WAT)",
+      headerSubline: "Venue Announcement • Lagos",
+      greetingHeading: `Hi ${safeName}, here is the Venue!`,
+      introParagraph: `We are excited to welcome you to the <strong>Physical Masterclass with Joseph Adeniran</strong> in Lagos. Below are the confirmed venue and event details:`,
+      dateDisplay: "Saturday, 5th December, 2026",
+      closingParagraph: `We recommend arriving 15–20 minutes early with a notebook and pen. See you there!`,
+    },
+    reminder: {
+      subject: "Reminder: Physical Masterclass is TOMORROW! (Sat. Dec 5, 8AM WAT)",
+      headerSubline: "Reminder &amp; Venue • Tomorrow at 8:00 AM WAT",
+      greetingHeading: `Hi ${safeName}, see you TOMORROW!`,
+      introParagraph: `This is a friendly reminder that the <strong>Physical Masterclass with Joseph Adeniran</strong> in Lagos is happening <strong>TOMORROW, Saturday, 5th December, 2026 at 8:00 AM WAT</strong>. Here are your venue and event details so you're all set:`,
+      dateDisplay: "TOMORROW — Saturday, 5th December, 2026",
+      closingParagraph: `We recommend arriving 15–20 minutes early with a notebook and pen. See you there!`,
+    },
+    tonight: {
+      subject: "Final Reminder Tonight: Physical Masterclass Starts Tomorrow at 8AM!",
+      headerSubline: "Evening Reminder • See You Tomorrow Morning",
+      greetingHeading: `Good Evening ${safeName}, We're Ready for You Tomorrow!`,
+      introParagraph: `As you wrap up your evening, here is a quick final reminder that the <strong>Physical Masterclass with Joseph Adeniran</strong> kicks off <strong>tomorrow morning — Saturday, 5th December, 2026 at 8:00 AM WAT</strong>. Here are the venue details for your morning trip:`,
+      dateDisplay: "TOMORROW MORNING — Sat. 5th Dec, 2026",
+      closingParagraph: `Plan your route tonight, get a good night's rest, and aim to arrive 15–20 minutes early with your notebook and pen. See you bright and early tomorrow!`,
+    },
+    morning: {
+      subject: "Good Morning! Physical Masterclass Starts TODAY at 8:00 AM WAT",
+      headerSubline: "Today's Reminder • Doors Open Soon!",
+      greetingHeading: `Good Morning ${safeName}, Today is the Day!`,
+      introParagraph: `The <strong>Physical Masterclass with Joseph Adeniran</strong> holds <strong>THIS MORNING — Saturday, 5th December, 2026 at 8:00 AM WAT</strong>! Doors open early for check-in. Here is the venue and address as you head out:`,
+      dateDisplay: "TODAY — Saturday, 5th December, 2026",
+      closingParagraph: `Safe travels on your way over! Come with your notebook, pen, and expectations — we are excited to receive you this morning.`,
+    },
+  };
 
-  const headerSubline = isReminder
-    ? "Reminder &amp; Venue • Tomorrow at 8:00 AM WAT"
-    : "Venue Announcement • Lagos";
-
-  const greetingHeading = isReminder
-    ? `Hi ${safeName}, see you TOMORROW!`
-    : `Hi ${safeName}, here is the Venue!`;
-
-  const introParagraph = isReminder
-    ? `This is a friendly reminder that the <strong>Physical Masterclass with Joseph Adeniran</strong> in Lagos is happening <strong>TOMORROW, Saturday, 5th December, 2026 at 8:00 AM WAT</strong>. Here are your venue and event details so you're all set:`
-    : `We are excited to welcome you to the <strong>Physical Masterclass with Joseph Adeniran</strong> in Lagos. Below are the confirmed venue and event details:`;
-
-  const dateDisplay = isReminder
-    ? "TOMORROW — Saturday, 5th December, 2026"
-    : "Saturday, 5th December, 2026";
+  const {
+    subject,
+    headerSubline,
+    greetingHeading,
+    introParagraph,
+    dateDisplay,
+    closingParagraph,
+  } = copyByMode[mode];
 
   const mailOptions = {
     from: `"${fromName}" <${smtpEmail}>`,
@@ -599,7 +684,7 @@ export async function sendBecomingLagosVenueEmail(details: BecomingLagosVenueEma
         ${extraNoteHtml}
 
         <p style="color: #8fb3a8; font-size: 13px; line-height: 1.6;">
-          We recommend arriving 15–20 minutes early with a notebook and pen. See you there!
+          ${closingParagraph}
         </p>
 
         <hr style="border: 0; border-top: 1px solid #0d3a30; margin: 24px 0;">

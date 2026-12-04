@@ -908,6 +908,23 @@ export default function BecomingAbjClient() {
                         {confirmation.confirmationSent ? "Sent to your inbox" : "Recorded"}
                       </span>
                     </div>
+                    <div className="pt-2.5 border-t border-white/10 space-y-1.5">
+                      <span className="text-white/55 text-xs uppercase tracking-wider block">
+                        Confirmed Venue
+                      </span>
+                      <p className="text-[#c4f849] font-bold">SQUAD STUDIO</p>
+                      <p className="text-white/85 text-xs leading-relaxed">
+                        2nd Floor, Rikaz Shopping Plaza, Salvation bus stop, Opebi, Ikeja, Lagos
+                      </p>
+                      <a
+                        href="https://maps.app.goo.gl/bfBHHYxngyijcZjN6"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#c4f849] underline hover:text-[#d5ff6b] pt-1"
+                      >
+                        <MapPin className="w-3.5 h-3.5" /> Open in Google Maps
+                      </a>
+                    </div>
                   </div>
 
                   <div className="flex flex-wrap items-center gap-3 pt-2">

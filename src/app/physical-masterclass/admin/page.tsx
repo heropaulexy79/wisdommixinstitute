@@ -27,6 +27,26 @@ interface Registration {
   createdAt: string;
 }
 
+type AdminEmailMode = "tonight" | "morning" | "venue";
+
+const EMAIL_MODE_LABELS: Record<AdminEmailMode, { tab: string; button: string; confirm: string }> = {
+  tonight: {
+    tab: "Tonight's Reminder (Eve)",
+    button: "Send Tonight's Reminder",
+    confirm: "tonight's reminder + venue",
+  },
+  morning: {
+    tab: "Tomorrow Morning (Today 8AM!)",
+    button: "Send Morning Reminder",
+    confirm: "this morning's 'Happening Today' reminder + venue",
+  },
+  venue: {
+    tab: "Venue Announcement",
+    button: "Send Venue Announcement",
+    confirm: "venue details",
+  },
+};
+
 const STORAGE_KEY = "becoming_lagos_admin_secret";
 
 export default function BecomingLagosAdminPage() {
@@ -40,10 +60,18 @@ export default function BecomingLagosAdminPage() {
   const [downloading, setDownloading] = useState(false);
 
   // Venue / Reminder broadcast state
-  const [emailType, setEmailType] = useState<"reminder" | "venue">("reminder");
-  const [venueName, setVenueName] = useState("");
-  const [venueAddress, setVenueAddress] = useState("");
-  const [mapsLink, setMapsLink] = useState("");
+  const [emailType, setEmailType] = useState<AdminEmailMode>("tonight");
+  const [venueName, setVenueName] = useState(
+    process.env.NEXT_PUBLIC_MASTERCLASS_VENUE_NAME || "SQUAD STUDIO"
+  );
+  const [venueAddress, setVenueAddress] = useState(
+    process.env.NEXT_PUBLIC_MASTERCLASS_VENUE_ADDRESS ||
+      "2nd Floor, Rikaz Shopping Plaza, Salvation bus stop, Opebi, Ikeja, Lagos"
+  );
+  const [mapsLink, setMapsLink] = useState(
+    process.env.NEXT_PUBLIC_MASTERCLASS_MAPS_LINK ||
+      "https://maps.app.goo.gl/bfBHHYxngyijcZjN6"
+  );
   const [extraNote, setExtraNote] = useState("");
   const [sendingVenue, setSendingVenue] = useState(false);
   const [venueResult, setVenueResult] = useState<{
@@ -136,7 +164,7 @@ export default function BecomingLagosAdminPage() {
     }
 
     if (!testOnly) {
-      const label = emailType === "reminder" ? "tomorrow's reminder + venue" : "venue details";
+      const label = EMAIL_MODE_LABELS[emailType].confirm;
       const confirmed = window.confirm(
         `Send the ${label} email to ALL ${registrations.length} registered participant(s) now?`
       );
@@ -170,7 +198,7 @@ export default function BecomingLagosAdminPage() {
         return;
       }
 
-      const emailLabel = emailType === "reminder" ? "Reminder" : "Venue";
+      const emailLabel = EMAIL_MODE_LABELS[emailType].tab;
       if (testOnly) {
         setVenueResult({
           type: "success",
@@ -356,10 +384,7 @@ export default function BecomingLagosAdminPage() {
         <div className="border border-[#c4f849]/35 bg-[#031a15] overflow-hidden">
           <div className="bg-[#c4f849] text-[#04241e] px-6 py-3 flex items-center justify-between">
             <span className="font-display text-xl uppercase tracking-wider flex items-center gap-2">
-              <Mail className="w-5 h-5" />{" "}
-              {emailType === "reminder"
-                ? "SEND TOMORROW'S REMINDER + VENUE TO ALL"
-                : "SEND VENUE TO ALL REGISTERED PARTICIPANTS"}
+              <Mail className="w-5 h-5" /> {EMAIL_MODE_LABELS[emailType].tab}
             </span>
             <span className="text-[10px] font-black uppercase tracking-widest">
               {registrations.length} RECIPIENT{registrations.length === 1 ? "" : "S"}
@@ -369,34 +394,23 @@ export default function BecomingLagosAdminPage() {
           <div className="p-6 space-y-4">
             {/* Email Mode Selector */}
             <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setEmailType("reminder");
-                  setVenueResult(null);
-                }}
-                className={`px-4 py-2 text-xs font-black uppercase tracking-wider border transition-colors ${
-                  emailType === "reminder"
-                    ? "bg-[#c4f849] text-[#04241e] border-[#c4f849]"
-                    : "bg-[#04241e] text-white/70 border-white/15 hover:border-white/40"
-                }`}
-              >
-                Tomorrow&apos;s Reminder + Venue
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setEmailType("venue");
-                  setVenueResult(null);
-                }}
-                className={`px-4 py-2 text-xs font-black uppercase tracking-wider border transition-colors ${
-                  emailType === "venue"
-                    ? "bg-[#c4f849] text-[#04241e] border-[#c4f849]"
-                    : "bg-[#04241e] text-white/70 border-white/15 hover:border-white/40"
-                }`}
-              >
-                Venue Announcement
-              </button>
+              {(["tonight", "morning", "venue"] as AdminEmailMode[]).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => {
+                    setEmailType(mode);
+                    setVenueResult(null);
+                  }}
+                  className={`px-4 py-2 text-xs font-black uppercase tracking-wider border transition-colors ${
+                    emailType === mode
+                      ? "bg-[#c4f849] text-[#04241e] border-[#c4f849]"
+                      : "bg-[#04241e] text-white/70 border-white/15 hover:border-white/40"
+                  }`}
+                >
+                  {EMAIL_MODE_LABELS[mode].tab}
+                </button>
+              ))}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -491,10 +505,7 @@ export default function BecomingLagosAdminPage() {
                   </>
                 ) : (
                   <>
-                    <Send className="w-3.5 h-3.5" />{" "}
-                    {emailType === "reminder"
-                      ? `Send Reminder to All (${registrations.length})`
-                      : `Send Venue to All (${registrations.length})`}
+                    <Send className="w-3.5 h-3.5" /> {EMAIL_MODE_LABELS[emailType].button} ({registrations.length})
                   </>
                 )}
               </button>

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { sendBecomingLagosVenueEmail } from "@/lib/email";
+import { sendBecomingLagosVenueEmail, MasterclassEmailType } from "@/lib/email";
 
 function isAuthorized(req: NextRequest): { ok: boolean; status?: number; error?: string } {
   const expected = process.env.ADMIN_SECRET;
@@ -34,8 +34,10 @@ export async function POST(req: NextRequest) {
     const venueAddress = typeof body.venueAddress === "string" ? body.venueAddress.trim() : "";
     const mapsLink = typeof body.mapsLink === "string" ? body.mapsLink.trim() : "";
     const extraNote = typeof body.extraNote === "string" ? body.extraNote.trim() : "";
-    const emailType: "venue" | "reminder" =
-      body.emailType === "reminder" ? "reminder" : "venue";
+    const validTypes: MasterclassEmailType[] = ["venue", "reminder", "tonight", "morning"];
+    const emailType: MasterclassEmailType = validTypes.includes(body.emailType)
+      ? body.emailType
+      : "tonight";
     const testOnly = Boolean(body.testOnly);
     const testEmail =
       typeof body.testEmail === "string" && body.testEmail.trim()
