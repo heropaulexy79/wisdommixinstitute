@@ -64,6 +64,7 @@ export async function GET(req: NextRequest) {
       const snap = await getDocs(collection(db, "becoming_lagos_registrations"));
       snap.forEach((docSnap) => {
         const data = docSnap.data();
+        if (data.recordType === "review") return;
         const regId = (data.registrationId as string) || docSnap.id;
         if (!recordsMap.has(regId)) {
           recordsMap.set(regId, {

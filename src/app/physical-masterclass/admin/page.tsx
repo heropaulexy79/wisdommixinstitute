@@ -15,6 +15,8 @@ import {
   LogOut,
   ArrowLeft,
   Mail,
+  MessageSquareHeart,
+  ExternalLink,
 } from "lucide-react";
 
 interface Registration {
@@ -27,9 +29,27 @@ interface Registration {
   createdAt: string;
 }
 
-type AdminEmailMode = "tonight" | "morning" | "venue";
+interface Review {
+  id: string;
+  reviewId: string;
+  name: string;
+  stoodOut: string;
+  nextAction: string;
+  improvement: string;
+  createdAt: string;
+}
 
-const EMAIL_MODE_LABELS: Record<AdminEmailMode, { tab: string; button: string; confirm: string }> = {
+type AdminEmailMode = "thankyou" | "tonight" | "morning" | "venue";
+
+const EMAIL_MODE_LABELS: Record<
+  AdminEmailMode,
+  { tab: string; button: string; confirm: string }
+> = {
+  thankyou: {
+    tab: "Thank You + Review Link",
+    button: "Send Thank-You Email",
+    confirm: "Thank-You + Review Link",
+  },
   tonight: {
     tab: "Tonight's Reminder (Eve)",
     button: "Send Tonight's Reminder",
@@ -56,11 +76,16 @@ export default function BecomingLagosAdminPage() {
   const [loading, setLoading] = useState(false);
 
   const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const [reviews, setReviews] = useState<Review[]>([]);
   const [search, setSearch] = useState("");
   const [downloading, setDownloading] = useState(false);
+  const [downloadingReviews, setDownloadingReviews] = useState(false);
 
-  // Venue / Reminder broadcast state
-  const [emailType, setEmailType] = useState<AdminEmailMode>("tonight");
+  // Broadcast state (defaults to "thankyou" post-masterclass)
+  const [emailType, setEmailType] = useState<AdminEmailMode>("thankyou");
+  const [reviewUrl, setReviewUrl] = useState(
+    "https://nexleadershipcommunity.com/physical-masterclass/review"
+  );
   const [venueName, setVenueName] = useState(
     process.env.NEXT_PUBLIC_MASTERCLASS_VENUE_NAME || "SQUAD STUDIO"
   );
@@ -79,26 +104,41 @@ export default function BecomingLagosAdminPage() {
     message: string;
   } | null>(null);
 
-  const fetchRegistrations = async (secret: string) => {
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setReviewUrl(`${window.location.origin}/physical-masterclass/review`);
+    }
+  }, []);
+
+  const fetchDashboardData = async (secret: string) => {
     setLoading(true);
     setAuthError("");
     try {
-      const res = await fetch("/api/physical-masterclass/admin/registrations", {
-        headers: { "x-admin-secret": secret },
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setAuthError(data.error || "Unauthorized.");
+      const [regRes, revRes] = await Promise.all([
+        fetch("/api/physical-masterclass/admin/registrations", {
+          headers: { "x-admin-secret": secret },
+        }),
+        fetch("/api/physical-masterclass/admin/reviews", {
+          headers: { "x-admin-secret": secret },
+        }),
+      ]);
+      const regData = await regRes.json();
+      if (!regRes.ok) {
+        setAuthError(regData.error || "Unauthorized.");
         setAdminSecret("");
         sessionStorage.removeItem(STORAGE_KEY);
         return false;
       }
-      setRegistrations(data.registrations || []);
+      setRegistrations(regData.registrations || []);
+      if (revRes.ok) {
+        const revData = await revRes.json();
+        setReviews(revData.reviews || []);
+      }
       setAdminSecret(secret);
       sessionStorage.setItem(STORAGE_KEY, secret);
       return true;
     } catch {
-      setAuthError("Network error while loading registrations.");
+      setAuthError("Network error while loading dashboard data.");
       return false;
     } finally {
       setLoading(false);
@@ -108,7 +148,7 @@ export default function BecomingLagosAdminPage() {
   useEffect(() => {
     const saved = sessionStorage.getItem(STORAGE_KEY);
     if (saved) {
-      fetchRegistrations(saved);
+      fetchDashboardData(saved);
     }
   }, []);
 
@@ -118,7 +158,7 @@ export default function BecomingLagosAdminPage() {
       setAuthError("Please enter the admin passcode.");
       return;
     }
-    await fetchRegistrations(passcodeInput.trim());
+    await fetchDashboardData(passcodeInput.trim());
   };
 
   const handleLogout = () => {
@@ -126,6 +166,7 @@ export default function BecomingLagosAdminPage() {
     setAdminSecret("");
     setPasscodeInput("");
     setRegistrations([]);
+    setReviews([]);
   };
 
   const handleDownloadCsv = async () => {
@@ -153,12 +194,47 @@ export default function BecomingLagosAdminPage() {
     }
   };
 
+  const handleDownloadReviewsCsv = async () => {
+    if (!adminSecret) return;
+    setDownloadingReviews(true);
+    try {
+      const res = await fetch("/api/physical-masterclass/admin/reviews?format=csv", {
+        headers: { "x-admin-secret": adminSecret },
+      });
+      if (!res.ok) {
+        alert("Could not export reviews CSV. Please refresh and try again.");
+        return;
+      }
+      const blob = await res.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `physical-masterclass-reviews-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+    } finally {
+      setDownloadingReviews(false);
+    }
+  };
+
   const handleSendVenue = async (testOnly: boolean) => {
     setVenueResult(null);
-    if (!venueName.trim() || !venueAddress.trim()) {
+    const isThankYou = emailType === "thankyou";
+
+    if (!isThankYou && (!venueName.trim() || !venueAddress.trim())) {
       setVenueResult({
         type: "error",
         message: "Please enter both the Venue Name and Full Address.",
+      });
+      return;
+    }
+
+    if (isThankYou && (!reviewUrl.trim() || !/^https?:\/\//i.test(reviewUrl.trim()))) {
+      setVenueResult({
+        type: "error",
+        message: "Please enter a valid Review Page URL starting with https:// or http://",
       });
       return;
     }
@@ -183,6 +259,7 @@ export default function BecomingLagosAdminPage() {
           venueName: venueName.trim(),
           venueAddress: venueAddress.trim(),
           mapsLink: mapsLink.trim(),
+          reviewUrl: reviewUrl.trim(),
           extraNote: extraNote.trim(),
           emailType,
           testOnly,
@@ -202,12 +279,12 @@ export default function BecomingLagosAdminPage() {
       if (testOnly) {
         setVenueResult({
           type: "success",
-          message: `Test ${emailLabel.toLowerCase()} email sent to ${data.recipient}. Check your inbox to preview it!`,
+          message: `Test "${emailLabel}" email sent to ${data.recipient}. Check your inbox to preview it!`,
         });
       } else {
         setVenueResult({
           type: "success",
-          message: `${emailLabel} email sent to ${data.sent} of ${data.total} registered participants${
+          message: `"${emailLabel}" email sent to ${data.sent} of ${data.total} registered participants${
             data.failed > 0 ? ` (${data.failed} failed)` : ""
           }.`,
         });
@@ -215,7 +292,7 @@ export default function BecomingLagosAdminPage() {
     } catch {
       setVenueResult({
         type: "error",
-        message: "Network error while sending venue emails.",
+        message: "Network error while sending emails.",
       });
     } finally {
       setSendingVenue(false);
@@ -245,7 +322,8 @@ export default function BecomingLagosAdminPage() {
             PHYSICAL MASTERCLASS ADMIN
           </h1>
           <p className="mt-2 text-xs text-white/65 leading-relaxed">
-            Enter your admin passcode (<code className="text-[#c4f849]">ADMIN_SECRET</code>) to view registrations, export to Excel, and email the venue to all participants.
+            Enter your admin passcode (<code className="text-[#c4f849]">ADMIN_SECRET</code>) to
+            manage registrations, send the thank-you email, and read participant reviews.
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
@@ -306,24 +384,33 @@ export default function BecomingLagosAdminPage() {
         {/* Top Bar */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-white/15">
           <div>
-            <Link
-              href="/physical-masterclass"
-              className="inline-flex items-center gap-1.5 text-xs text-[#c4f849] hover:underline mb-2"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" /> View Landing Page
-            </Link>
+            <div className="flex flex-wrap items-center gap-4 mb-2">
+              <Link
+                href="/physical-masterclass"
+                className="inline-flex items-center gap-1.5 text-xs text-[#c4f849] hover:underline"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" /> Landing Page
+              </Link>
+              <Link
+                href="/physical-masterclass/review"
+                target="_blank"
+                className="inline-flex items-center gap-1.5 text-xs text-white/75 hover:text-[#c4f849] hover:underline"
+              >
+                Open Review Form <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+            </div>
             <h1 className="font-display text-4xl sm:text-5xl uppercase tracking-wide text-white">
               PHYSICAL MASTERCLASS — ADMIN
             </h1>
             <p className="text-xs text-white/60 mt-1">
-              Manage registered participants, export Excel sheet, and broadcast venue details.
+              Send thank-you &amp; review emails, read participant reviews, and export Excel sheets.
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
-              onClick={() => fetchRegistrations(adminSecret)}
+              onClick={() => fetchDashboardData(adminSecret)}
               disabled={loading}
               className="inline-flex items-center gap-2 border border-white/20 hover:border-[#c4f849] text-white text-xs font-bold uppercase tracking-wider px-4 py-2.5 transition-colors"
             >
@@ -341,7 +428,7 @@ export default function BecomingLagosAdminPage() {
               ) : (
                 <Download className="w-3.5 h-3.5" />
               )}
-              Export Excel (.csv)
+              Export Participants (.csv)
             </button>
 
             <button
@@ -366,17 +453,17 @@ export default function BecomingLagosAdminPage() {
           </div>
           <div className="border border-white/15 bg-[#031a15] p-5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">
-              Event Schedule
+              Reviews Submitted
             </p>
-            <p className="font-display text-2xl text-white mt-2">
-              SAT. 5TH DEC, 2026 • 8AM WAT
+            <p className="font-display text-4xl text-[#18b86a] mt-1 flex items-center gap-2">
+              <MessageSquareHeart className="w-7 h-7" /> {reviews.length}
             </p>
           </div>
           <div className="border border-white/15 bg-[#031a15] p-5">
             <p className="text-[10px] font-bold uppercase tracking-widest text-white/50">
-              Location
+              Venue
             </p>
-            <p className="font-display text-2xl text-white mt-2">LAGOS, NIGERIA</p>
+            <p className="font-display text-2xl text-white mt-2">SQUAD STUDIO • LAGOS</p>
           </div>
         </div>
 
@@ -394,7 +481,7 @@ export default function BecomingLagosAdminPage() {
           <div className="p-6 space-y-4">
             {/* Email Mode Selector */}
             <div className="flex flex-wrap gap-2">
-              {(["tonight", "morning", "venue"] as AdminEmailMode[]).map((mode) => (
+              {(["thankyou", "tonight", "morning", "venue"] as AdminEmailMode[]).map((mode) => (
                 <button
                   key={mode}
                   type="button"
@@ -412,59 +499,94 @@ export default function BecomingLagosAdminPage() {
                 </button>
               ))}
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">
-                  Venue Name *
-                </label>
-                <input
-                  type="text"
-                  value={venueName}
-                  onChange={(e) => setVenueName(e.target.value)}
-                  placeholder="e.g. The Pistis Conference Centre"
-                  className="w-full bg-[#04241e] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#c4f849]"
-                />
-              </div>
 
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">
-                  Google Maps Link <span className="text-white/35 normal-case">(optional)</span>
-                </label>
-                <input
-                  type="url"
-                  value={mapsLink}
-                  onChange={(e) => setMapsLink(e.target.value)}
-                  placeholder="https://maps.google.com/..."
-                  className="w-full bg-[#04241e] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#c4f849]"
-                />
-              </div>
-            </div>
+            {emailType === "thankyou" ? (
+              <>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">
+                    Review Form Link *
+                  </label>
+                  <input
+                    type="url"
+                    value={reviewUrl}
+                    onChange={(e) => setReviewUrl(e.target.value)}
+                    placeholder="https://nexleadershipcommunity.com/physical-masterclass/review"
+                    className="w-full bg-[#04241e] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#c4f849]"
+                  />
+                </div>
 
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">
-                Full Venue Address *
-              </label>
-              <input
-                type="text"
-                value={venueAddress}
-                onChange={(e) => setVenueAddress(e.target.value)}
-                placeholder="Enter full street address & nearest landmark in Lagos"
-                className="w-full bg-[#04241e] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#c4f849]"
-              />
-            </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">
+                    Personal Closing Note from Joseph{" "}
+                    <span className="text-white/35 normal-case">(optional)</span>
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={extraNote}
+                    onChange={(e) => setExtraNote(e.target.value)}
+                    placeholder="Optional extra message to include inside the thank-you email..."
+                    className="w-full bg-[#04241e] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#c4f849] resize-none"
+                  />
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">
+                      Venue Name *
+                    </label>
+                    <input
+                      type="text"
+                      value={venueName}
+                      onChange={(e) => setVenueName(e.target.value)}
+                      placeholder="SQUAD STUDIO"
+                      className="w-full bg-[#04241e] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#c4f849]"
+                    />
+                  </div>
 
-            <div>
-              <label className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">
-                Additional Instructions <span className="text-white/35 normal-case">(optional)</span>
-              </label>
-              <textarea
-                rows={3}
-                value={extraNote}
-                onChange={(e) => setExtraNote(e.target.value)}
-                placeholder="e.g. Doors open at 7:30 AM. Parking is available on-site..."
-                className="w-full bg-[#04241e] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#c4f849] resize-none"
-              />
-            </div>
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">
+                      Google Maps Link <span className="text-white/35 normal-case">(optional)</span>
+                    </label>
+                    <input
+                      type="url"
+                      value={mapsLink}
+                      onChange={(e) => setMapsLink(e.target.value)}
+                      placeholder="https://maps.google.com/..."
+                      className="w-full bg-[#04241e] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#c4f849]"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">
+                    Full Venue Address *
+                  </label>
+                  <input
+                    type="text"
+                    value={venueAddress}
+                    onChange={(e) => setVenueAddress(e.target.value)}
+                    placeholder="Enter full street address & nearest landmark in Lagos"
+                    className="w-full bg-[#04241e] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#c4f849]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-widest text-white/60 mb-1.5">
+                    Additional Instructions{" "}
+                    <span className="text-white/35 normal-case">(optional)</span>
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={extraNote}
+                    onChange={(e) => setExtraNote(e.target.value)}
+                    placeholder="e.g. Doors open at 7:30 AM. Parking is available on-site..."
+                    className="w-full bg-[#04241e] border border-white/15 px-4 py-3 text-sm text-white placeholder:text-white/30 focus:outline-none focus:border-[#c4f849] resize-none"
+                  />
+                </div>
+              </>
+            )}
 
             {venueResult && (
               <div
@@ -505,12 +627,101 @@ export default function BecomingLagosAdminPage() {
                   </>
                 ) : (
                   <>
-                    <Send className="w-3.5 h-3.5" /> {EMAIL_MODE_LABELS[emailType].button} ({registrations.length})
+                    <Send className="w-3.5 h-3.5" /> {EMAIL_MODE_LABELS[emailType].button} (
+                    {registrations.length})
                   </>
                 )}
               </button>
             </div>
           </div>
+        </div>
+
+        {/* Participant Reviews Section */}
+        <div className="border border-[#18b86a]/40 bg-[#031a15]">
+          <div className="p-5 border-b border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="font-display text-2xl uppercase tracking-wide text-white flex items-center gap-2">
+                <MessageSquareHeart className="w-5 h-5 text-[#18b86a]" /> MASTERCLASS REVIEWS (
+                {reviews.length})
+              </h2>
+              <p className="text-xs text-white/55 mt-0.5">
+                Responses submitted via /physical-masterclass/review
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleDownloadReviewsCsv}
+              disabled={downloadingReviews || reviews.length === 0}
+              className="inline-flex items-center gap-2 bg-[#18b86a] hover:bg-[#22d17a] text-[#04241e] text-xs font-black uppercase tracking-wider px-5 py-2.5 transition-colors disabled:opacity-50"
+            >
+              {downloadingReviews ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Download className="w-3.5 h-3.5" />
+              )}
+              Export Reviews (.csv)
+            </button>
+          </div>
+
+          {reviews.length === 0 ? (
+            <div className="py-12 px-6 text-center text-xs text-white/45">
+              No reviews submitted yet. Once participants submit the form at{" "}
+              <Link href="/physical-masterclass/review" className="text-[#c4f849] underline">
+                /physical-masterclass/review
+              </Link>
+              , they will appear here and in your email inbox.
+            </div>
+          ) : (
+            <div className="divide-y divide-white/10">
+              {reviews.map((rev) => (
+                <div key={rev.reviewId} className="p-6 space-y-4 hover:bg-white/[0.02]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-display text-xl uppercase tracking-wide text-[#c4f849]">
+                      {rev.name}
+                    </span>
+                    <span className="text-[11px] text-white/45 font-mono">
+                      {rev.createdAt
+                        ? new Date(rev.createdAt).toLocaleString("en-GB", {
+                            day: "numeric",
+                            month: "short",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })
+                        : rev.reviewId}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                    <div className="bg-[#04241e] border border-white/10 p-4">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-[#18b86a] mb-1.5">
+                        What Stood Out
+                      </p>
+                      <p className="text-white/85 leading-relaxed whitespace-pre-wrap">
+                        {rev.stoodOut}
+                      </p>
+                    </div>
+                    <div className="bg-[#04241e] border border-white/10 p-4">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-[#c4f849] mb-1.5">
+                        Next Action Taking
+                      </p>
+                      <p className="text-white/85 leading-relaxed whitespace-pre-wrap">
+                        {rev.nextAction}
+                      </p>
+                    </div>
+                    <div className="bg-[#04241e] border border-white/10 p-4">
+                      <p className="text-[10px] font-black uppercase tracking-widest text-[#f5c518] mb-1.5">
+                        What to Improve
+                      </p>
+                      <p className="text-white/85 leading-relaxed whitespace-pre-wrap">
+                        {rev.improvement}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Registered Participants Table */}
@@ -563,7 +774,10 @@ export default function BecomingLagosAdminPage() {
                       </td>
                       <td className="py-3.5 px-4 text-white/80 whitespace-nowrap">{r.email}</td>
                       <td className="py-3.5 px-4 text-white/80 whitespace-nowrap">{r.phone}</td>
-                      <td className="py-3.5 px-4 text-white/65 max-w-xs truncate" title={r.expectations}>
+                      <td
+                        className="py-3.5 px-4 text-white/65 max-w-xs truncate"
+                        title={r.expectations}
+                      >
                         {r.expectations || "—"}
                       </td>
                       <td className="py-3.5 px-4 text-white/55 whitespace-nowrap">
@@ -586,4 +800,3 @@ export default function BecomingLagosAdminPage() {
     </div>
   );
 }
-

@@ -542,7 +542,12 @@ export async function sendBecomingAbjAdminNotificationEmail(details: BecomingAbj
   }
 }
 
-export type MasterclassEmailType = "venue" | "reminder" | "tonight" | "morning";
+export type MasterclassEmailType =
+  | "venue"
+  | "reminder"
+  | "tonight"
+  | "morning"
+  | "thankyou";
 
 export interface BecomingLagosVenueEmailDetails {
   to: string;
@@ -562,7 +567,8 @@ export async function sendBecomingLagosVenueEmail(details: BecomingLagosVenueEma
 
   if (!details.to) return false;
 
-  const mode: MasterclassEmailType = details.emailType || "venue";
+  const mode: Exclude<MasterclassEmailType, "thankyou"> =
+    details.emailType && details.emailType !== "thankyou" ? details.emailType : "venue";
   const safeName = escapeHtml(details.fullName || "Participant");
   const safeVenueName = escapeHtml(details.venueName);
   const safeVenueAddress = escapeHtml(details.venueAddress);
@@ -592,7 +598,7 @@ export async function sendBecomingLagosVenueEmail(details: BecomingLagosVenueEma
     : "";
 
   const copyByMode: Record<
-    MasterclassEmailType,
+    Exclude<MasterclassEmailType, "thankyou">,
     {
       subject: string;
       headerSubline: string;
@@ -698,6 +704,141 @@ export async function sendBecomingLagosVenueEmail(details: BecomingLagosVenueEma
     return true;
   } catch (error) {
     console.error(`Error sending venue email to ${details.to}:`, error);
+    return false;
+  }
+}
+
+export interface MasterclassThankYouEmailDetails {
+  to: string;
+  fullName: string;
+  reviewUrl: string;
+  extraNote?: string;
+}
+
+export async function sendMasterclassThankYouEmail(details: MasterclassThankYouEmailDetails) {
+  if (!smtpEmail || !smtpPassword) {
+    console.error("SMTP_EMAIL or SMTP_PASSWORD environment variables are missing!");
+    return false;
+  }
+
+  if (!details.to) return false;
+
+  const safeName = escapeHtml(details.fullName || "Participant");
+  const safeReviewUrl = escapeHtml(details.reviewUrl);
+  const safeExtraNote = details.extraNote ? escapeHtml(details.extraNote) : "";
+
+  const extraNoteHtml = safeExtraNote
+    ? `
+        <div style="margin: 20px 0; padding: 14px 16px; background-color: #07332a; border-left: 4px solid #c4f849; border-radius: 4px;">
+          <h4 style="margin: 0 0 6px 0; color: #c4f849;">A Note from Joseph Adeniran</h4>
+          <p style="margin: 0; color: #d6e4df; font-size: 13px; line-height: 1.6; white-space: pre-wrap;">${safeExtraNote}</p>
+        </div>
+      `
+    : "";
+
+  const mailOptions = {
+    from: `"${fromName}" <${smtpEmail}>`,
+    to: details.to,
+    subject: "Thank You for Attending the Physical Masterclass! Share Your Review",
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 24px; background-color: #04241e; color: #f3f7f4; border-radius: 12px;">
+        <div style="border-bottom: 2px solid #c4f849; padding-bottom: 16px; margin-bottom: 24px;">
+          <h1 style="color: #c4f849; margin: 0; font-size: 28px; letter-spacing: 2px; text-transform: uppercase;">PHYSICAL MASTERCLASS</h1>
+          <p style="margin: 6px 0 0 0; color: #a7c4bc; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Thank You • Lagos</p>
+        </div>
+
+        <h2 style="color: #ffffff; margin-top: 0;">Thank You for Being in the Room, ${safeName}!</h2>
+        <p style="color: #d6e4df; line-height: 1.7;">
+          Thank you for showing up, leaning in, and being part of today&apos;s <strong>Physical Masterclass with Joseph Adeniran</strong> in Lagos. Our prayer and expectation is that the clarity and frameworks shared today translate into bold, disciplined execution in this new season.
+        </p>
+
+        ${extraNoteHtml}
+
+        <div style="margin: 24px 0; padding: 20px; background-color: #031915; border: 1px solid #0d3a30; border-radius: 8px;">
+          <h3 style="margin: 0 0 8px 0; color: #c4f849; font-size: 16px; text-transform: uppercase; letter-spacing: 1px;">We&apos;d Love Your Feedback (Takes 1 Minute)</h3>
+          <p style="margin: 0 0 18px 0; color: #d6e4df; font-size: 14px; line-height: 1.6;">
+            Please share what stood out for you, the next action you&apos;re taking from today&apos;s session, and how we can make future masterclasses even better:
+          </p>
+          <div style="text-align: center; margin: 18px 0 8px 0;">
+            <a href="${safeReviewUrl}" style="background-color: #c4f849; color: #04241e; padding: 14px 30px; text-decoration: none; font-weight: bold; text-transform: uppercase; font-size: 13px; letter-spacing: 1px; display: inline-block;">
+              Share Your Masterclass Review &rarr;
+            </a>
+          </div>
+        </div>
+
+        <p style="color: #8fb3a8; font-size: 12px; line-height: 1.5;">
+          If the button above doesn&apos;t open, copy and paste this link into your browser:<br/>
+          <a href="${safeReviewUrl}" style="color: #c4f849; word-break: break-all;">${safeReviewUrl}</a>
+        </p>
+
+        <hr style="border: 0; border-top: 1px solid #0d3a30; margin: 24px 0;">
+        <p style="color: #6c9186; font-size: 12px; text-align: center; margin: 0;">&copy; ${new Date().getFullYear()} NexLeadership Community. All rights reserved.</p>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error(`Error sending thank-you email to ${details.to}:`, error);
+    return false;
+  }
+}
+
+export interface MasterclassReviewDetails {
+  name: string;
+  stoodOut: string;
+  nextAction: string;
+  improvement: string;
+}
+
+export async function sendMasterclassReviewAdminEmail(details: MasterclassReviewDetails) {
+  if (!smtpEmail || !smtpPassword) {
+    console.error("SMTP_EMAIL or SMTP_PASSWORD environment variables are missing!");
+    return false;
+  }
+
+  const safeName = escapeHtml(details.name);
+  const safeStoodOut = escapeHtml(details.stoodOut);
+  const safeNextAction = escapeHtml(details.nextAction);
+  const safeImprovement = escapeHtml(details.improvement);
+
+  const mailOptions = {
+    from: `"${fromName}" <${smtpEmail}>`,
+    to: BECOMING_LAGOS_ADMIN_EMAIL,
+    subject: `New Masterclass Review from ${details.name}`,
+    html: `
+      <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #eee; border-radius: 10px;">
+        <h2 style="color: #051a14; margin-top: 0;">New Physical Masterclass Review</h2>
+        <p style="color: #555; font-size: 14px;"><strong>Participant Name:</strong> ${safeName}</p>
+
+        <div style="margin: 16px 0; padding: 14px; background-color: #f6faf8; border-left: 4px solid #18b86a; border-radius: 4px;">
+          <h4 style="margin: 0 0 6px 0; color: #051a14;">What Stood Out:</h4>
+          <p style="margin: 0; color: #333; white-space: pre-wrap; line-height: 1.5;">${safeStoodOut}</p>
+        </div>
+
+        <div style="margin: 16px 0; padding: 14px; background-color: #f9fbe7; border-left: 4px solid #8bc34a; border-radius: 4px;">
+          <h4 style="margin: 0 0 6px 0; color: #051a14;">Next Action Taking:</h4>
+          <p style="margin: 0; color: #333; white-space: pre-wrap; line-height: 1.5;">${safeNextAction}</p>
+        </div>
+
+        <div style="margin: 16px 0; padding: 14px; background-color: #fff8e1; border-left: 4px solid #f5c518; border-radius: 4px;">
+          <h4 style="margin: 0 0 6px 0; color: #051a14;">What We Should Improve On:</h4>
+          <p style="margin: 0; color: #333; white-space: pre-wrap; line-height: 1.5;">${safeImprovement}</p>
+        </div>
+
+        <hr style="border: 0; border-top: 1px solid #eee; margin: 24px 0;">
+        <p style="color: #999; font-size: 12px; text-align: center;">&copy; ${new Date().getFullYear()} NexLeadership Community.</p>
+      </div>
+    `,
+  };
+
+  try {
+    await transporter.sendMail(mailOptions);
+    return true;
+  } catch (error) {
+    console.error("Error sending masterclass review admin email:", error);
     return false;
   }
 }

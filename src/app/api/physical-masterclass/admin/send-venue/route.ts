@@ -2,7 +2,11 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "@/lib/firebase";
-import { sendBecomingLagosVenueEmail, MasterclassEmailType } from "@/lib/email";
+import {
+  sendBecomingLagosVenueEmail,
+  sendMasterclassThankYouEmail,
+  MasterclassEmailType,
+} from "@/lib/email";
 
 function isAuthorized(req: NextRequest): { ok: boolean; status?: number; error?: string } {
   const expected = process.env.ADMIN_SECRET;
@@ -34,17 +38,32 @@ export async function POST(req: NextRequest) {
     const venueAddress = typeof body.venueAddress === "string" ? body.venueAddress.trim() : "";
     const mapsLink = typeof body.mapsLink === "string" ? body.mapsLink.trim() : "";
     const extraNote = typeof body.extraNote === "string" ? body.extraNote.trim() : "";
-    const validTypes: MasterclassEmailType[] = ["venue", "reminder", "tonight", "morning"];
+    const validTypes: MasterclassEmailType[] = [
+      "venue",
+      "reminder",
+      "tonight",
+      "morning",
+      "thankyou",
+    ];
     const emailType: MasterclassEmailType = validTypes.includes(body.emailType)
       ? body.emailType
-      : "tonight";
+      : "thankyou";
+    const isThankYou = emailType === "thankyou";
+    const appUrl =
+      req.nextUrl?.origin ||
+      process.env.NEXT_PUBLIC_APP_URL ||
+      "https://nexleadershipcommunity.com";
+    const reviewUrl =
+      typeof body.reviewUrl === "string" && /^https?:\/\//i.test(body.reviewUrl.trim())
+        ? body.reviewUrl.trim()
+        : `${appUrl}/physical-masterclass/review`;
     const testOnly = Boolean(body.testOnly);
     const testEmail =
       typeof body.testEmail === "string" && body.testEmail.trim()
         ? body.testEmail.trim()
         : "wisdomseriesofficial@gmail.com";
 
-    if (!venueName || !venueAddress) {
+    if (!isThankYou && (!venueName || !venueAddress)) {
       return NextResponse.json(
         { error: "Please provide both the venue name and full address." },
         { status: 400 }
@@ -52,15 +71,22 @@ export async function POST(req: NextRequest) {
     }
 
     if (testOnly) {
-      const ok = await sendBecomingLagosVenueEmail({
-        to: testEmail,
-        fullName: "Joseph (Test Preview)",
-        venueName,
-        venueAddress,
-        mapsLink: mapsLink || undefined,
-        extraNote: extraNote || undefined,
-        emailType,
-      });
+      const ok = isThankYou
+        ? await sendMasterclassThankYouEmail({
+            to: testEmail,
+            fullName: "Joseph (Test Preview)",
+            reviewUrl,
+            extraNote: extraNote || undefined,
+          })
+        : await sendBecomingLagosVenueEmail({
+            to: testEmail,
+            fullName: "Joseph (Test Preview)",
+            venueName,
+            venueAddress,
+            mapsLink: mapsLink || undefined,
+            extraNote: extraNote || undefined,
+            emailType,
+          });
 
       return NextResponse.json({
         success: ok,
@@ -81,9 +107,10 @@ export async function POST(req: NextRequest) {
         const snap = await getDocs(collection(db, colName));
         snap.forEach((docSnap) => {
           const data = docSnap.data();
+          if (data.recordType === "review") return;
           const email = typeof data.email === "string" ? data.email.trim().toLowerCase() : "";
           const fullName = typeof data.fullName === "string" ? data.fullName.trim() : "Participant";
-          if (email && !recipientsMap.has(email)) {
+          if (email && email !== "review@masterclass.internal" && !recipientsMap.has(email)) {
             recipientsMap.set(email, { email, fullName });
           }
         });
@@ -108,15 +135,22 @@ export async function POST(req: NextRequest) {
       const batch = recipients.slice(i, i + batchSize);
       const results = await Promise.all(
         batch.map((r) =>
-          sendBecomingLagosVenueEmail({
-            to: r.email,
-            fullName: r.fullName,
-            venueName,
-            venueAddress,
-            mapsLink: mapsLink || undefined,
-            extraNote: extraNote || undefined,
-            emailType,
-          })
+          isThankYou
+            ? sendMasterclassThankYouEmail({
+                to: r.email,
+                fullName: r.fullName,
+                reviewUrl,
+                extraNote: extraNote || undefined,
+              })
+            : sendBecomingLagosVenueEmail({
+                to: r.email,
+                fullName: r.fullName,
+                venueName,
+                venueAddress,
+                mapsLink: mapsLink || undefined,
+                extraNote: extraNote || undefined,
+                emailType,
+              })
         )
       );
       results.forEach((ok) => {
