@@ -714,7 +714,7 @@ export default function BecomingLagosAdminPage() {
                         What to Improve
                       </p>
                       <p className="text-white/85 leading-relaxed whitespace-pre-wrap">
-                        {rev.improvement}
+                        {rev.improvement || "—"}
                       </p>
                     </div>
                   </div>

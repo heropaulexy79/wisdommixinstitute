@@ -802,7 +802,9 @@ export async function sendMasterclassReviewAdminEmail(details: MasterclassReview
   const safeName = escapeHtml(details.name);
   const safeStoodOut = escapeHtml(details.stoodOut);
   const safeNextAction = escapeHtml(details.nextAction);
-  const safeImprovement = escapeHtml(details.improvement);
+  const safeImprovement = details.improvement
+    ? escapeHtml(details.improvement)
+    : "<em>None provided</em>";
 
   const mailOptions = {
     from: `"${fromName}" <${smtpEmail}>`,

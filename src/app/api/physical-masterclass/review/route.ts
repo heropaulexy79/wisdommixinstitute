@@ -26,12 +26,6 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       );
     }
-    if (!improvement) {
-      return NextResponse.json(
-        { error: "Please share what we can improve on." },
-        { status: 400 }
-      );
-    }
 
     const reviewId = `REV-${Date.now().toString(36).toUpperCase()}-${Math.random()
       .toString(36)

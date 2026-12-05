@@ -38,10 +38,6 @@ export default function PhysicalMasterclassReviewPage() {
       setError("Please share the next action you are taking.");
       return;
     }
-    if (!improvement.trim()) {
-      setError("Please share what we should improve on.");
-      return;
-    }
 
     setSubmitting(true);
     try {
@@ -227,12 +223,12 @@ export default function PhysicalMasterclassReviewPage() {
                   htmlFor="improvement"
                   className="block text-[11px] font-bold uppercase tracking-widest text-[#c4f849] mb-2"
                 >
-                  4. What should we improve on? *
+                  4. What should we improve on?{" "}
+                  <span className="text-white/40 normal-case font-normal">(optional)</span>
                 </label>
                 <textarea
                   id="improvement"
                   rows={3}
-                  required
                   value={improvement}
                   onChange={(e) => {
                     setImprovement(e.target.value);
